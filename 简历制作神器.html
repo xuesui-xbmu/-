@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历制作神器 - ResumeCraft</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --accent: #f59e0b;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--surface);
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            background: var(--background);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Profile Form */
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea.form-input {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Photo Upload */
+        .photo-upload-section {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        .photo-preview {
+            width: 150px;
+            height: 200px;
+            border: 3px dashed var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            background: var(--background);
+        }
+
+        .photo-preview:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview .placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .photo-preview .placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .photo-info {
+            flex: 1;
+        }
+
+        .photo-info h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .photo-info p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Template Gallery */
+        .template-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .template-card {
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .template-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary);
+        }
+
+        .template-preview {
+            height: 350px;
+            padding: 1rem;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .template-preview iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .template-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .template-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .template-style {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Preview Panel */
+        .preview-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        .resume-preview {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+
+        .resume-controls {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .template-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .template-thumb {
+            width: 60px;
+            height: 80px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .template-thumb:hover {
+            border-color: var(--primary);
+        }
+
+        .template-thumb.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* Resume Templates */
+        .resume-template {
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+        }
+
+        /* Template 1 - Classic */
+        .resume-t1 {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: white;
+        }
+
+        .resume-t1 .header-section {
+            text-align: center;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .resume-t1 .name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .resume-t1 .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .resume-t1 .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .resume-t1 .section {
+            margin-bottom: 25px;
+        }
+
+        .resume-t1 .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .resume-t1 .experience-item, .resume-t1 .education-item {
+            margin-bottom: 15px;
+        }
+
+        .resume-t1 .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 5px;
+        }
+
+        .resume-t1 .item-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .resume-t1 .item-subtitle {
+            color: #666;
+        }
+
+        .resume-t1 .item-date {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .resume-t1 .item-content {
+            color: #555;
+            padding-left: 0;
+        }
+
+        .resume-t1 .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .resume-t1 .skill-tag {
+            background: #ecf0f1;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .resume-t1 .photo {
+            width: 120px;
+            height: 150px;
+            border-radius: 8px;
+            object-fit: cover;
+            float: right;
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        /* Template 2 - Modern */
+        .resume-t2 {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: white;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+
+        .resume-t2 .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .resume-t2 .sidebar-photo {
+            width: 120px;
+            height: 150px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            display: block;
+            border: 3px solid white;
+        }
+
+        .resume-t2 .sidebar-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .resume-t2 .sidebar-section {
+            margin-bottom: 20px;
+        }
+
+        .resume-t2 .sidebar-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .resume-t2 .sidebar-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .resume-t2 .sidebar-item {
+            margin-bottom: 8px;
+        }
+
+        .resume-t2 .main-content {
+            padding-top: 0;
+        }
+
+        .resume-t2 .main-section {
+            margin-bottom: 25px;
+        }
+
+        .resume-t2 .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+            margin-bottom: 15px;
+        }
+
+        .resume-t2 .item-header {
+            margin-bottom: 8px;
+        }
+
+        .resume-t2 .item-title {
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .resume-t2 .item-subtitle {
+            color: #666;
+        }
+
+        .resume-t2 .item-date {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        /* Template 3 - Minimal */
+        .resume-t3 {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 50px;
+            background: #fafafa;
+        }
+
+        .resume-t3 .header-section {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 40px;
+            align-items: flex-start;
+        }
+
+        .resume-t3 .photo {
+            width: 100px;
+            height: 125px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .resume-t3 .header-info {
+            flex: 1;
+        }
+
+        .resume-t3 .name {
+            font-size: 2rem;
+            font-weight: 300;
+            color: #111;
+            margin-bottom: 8px;
+        }
+
+        .resume-t3 .title {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .resume-t3 .contact-row {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: #555;
+            flex-wrap: wrap;
+        }
+
+        .resume-t3 .section {
+            margin-bottom: 30px;
+        }
+
+        .resume-t3 .section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #999;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .resume-t3 .item {
+            margin-bottom: 15px;
+        }
+
+        .resume-t3 .item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .resume-t3 .item-title {
+            font-weight: 600;
+            color: #222;
+        }
+
+        .resume-t3 .item-date {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .resume-t3 .item-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .resume-t3 .item-content {
+            color: #555;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Template 4 - Creative */
+        .resume-t4 {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 40px;
+        }
+
+        .resume-t4 .header-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .resume-t4 .photo {
+            width: 130px;
+            height: 160px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 3px solid #e94560;
+        }
+
+        .resume-t4 .header-info {
+            flex: 1;
+        }
+
+        .resume-t4 .name {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .resume-t4 .title {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            margin-bottom: 15px;
+        }
+
+        .resume-t4 .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .resume-t4 .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ccc;
+        }
+
+        .resume-t4 .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .resume-t4 .section-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resume-t4 .item {
+            margin-bottom: 12px;
+        }
+
+        .resume-t4 .item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .resume-t4 .item-title {
+            font-weight: 600;
+        }
+
+        .resume-t4 .item-date {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .resume-t4 .item-subtitle {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .resume-t4 .item-content {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        /* Template 5 - Executive */
+        .resume-t5 {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .resume-t5 .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #1a365d;
+        }
+
+        .resume-t5 .name {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 8px;
+        }
+
+        .resume-t5 .title {
+            font-size: 1rem;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .resume-t5 .contact-row {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .resume-t5 .photo {
+            width: 110px;
+            height: 140px;
+            position: absolute;
+            top: 50px;
+            right: 50px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .resume-t5 .section {
+            margin-bottom: 25px;
+        }
+
+        .resume-t5 .section-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1a365d;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        .resume-t5 .item {
+            margin-bottom: 15px;
+        }
+
+        .resume-t5 .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .resume-t5 .item-title {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .resume-t5 .item-subtitle {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .resume-t5 .item-date {
+            color: #a0aec0;
+            font-size: 0.85rem;
+        }
+
+        /* Template 6 - Two Column */
+        .resume-t6 {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            display: grid;
+            grid-template-columns: 35% 1fr;
+            min-height: 1000px;
+        }
+
+        .resume-t6 .left-column {
+            background: #2d3748;
+            color: white;
+            padding: 30px;
+        }
+
+        .resume-t6 .photo-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .resume-t6 .photo {
+            width: 120px;
+            height: 150px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .resume-t6 .left-section {
+            margin-bottom: 25px;
+        }
+
+        .resume-t6 .left-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #a0aec0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #4a5568;
+            padding-bottom: 8px;
+        }
+
+        .resume-t6 .left-item {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .resume-t6 .left-item strong {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .resume-t6 .left-item span {
+            color: #cbd5e0;
+        }
+
+        .resume-t6 .right-column {
+            padding: 30px;
+        }
+
+        .resume-t6 .name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .resume-t6 .title {
+            font-size: 1rem;
+            color: #4a5568;
+            margin-bottom: 25px;
+        }
+
+        .resume-t6 .right-section {
+            margin-bottom: 25px;
+        }
+
+        .resume-t6 .right-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resume-t6 .right-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #2d3748;
+            border-radius: 2px;
+        }
+
+        .resume-t6 .item {
+            margin-bottom: 12px;
+        }
+
+        .resume-t6 .item-header {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .resume-t6 .item-title {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .resume-t6 .item-date {
+            color: #a0aec0;
+            font-size: 0.85rem;
+        }
+
+        .resume-t6 .item-subtitle {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .resume-template, .resume-template * {
+                visibility: visible;
+            }
+            .resume-template {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--error);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .preview-container {
+                grid-template-columns: 1fr;
+            }
+            .resume-t2 {
+                grid-template-columns: 1fr;
+            }
+            .resume-t6 {
+                grid-template-columns: 1fr;
+            }
+            .tabs {
+                flex-direction: column;
+            }
+            .photo-upload-section {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Skills Section */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .skill-tag {
+            background: var(--background);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .skill-tag .remove {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: bold;
+        }
+
+        .skill-tag .remove:hover {
+            color: var(--error);
+        }
+
+        .add-skill {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .add-skill input {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+
+        .add-skill input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .add-skill button {
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Experience/Education Items */
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .item-entry {
+            background: var(--background);
+            padding: 1rem;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .item-entry .remove-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--error);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .item-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Section Actions */
+        .section-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        /* Hidden file input */
+        .hidden-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📄</div>
+                <span>简历制作神器</span>
+            </div>
+            <div>
+                <button class="btn btn-secondary" onclick="clearAllData()">
+                    🗑️ 清空数据
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('profile')">
+                <span class="tab-icon">👤</span>
+                个人资料
+            </button>
+            <button class="tab-btn" onclick="switchTab('templates')">
+                <span class="tab-icon">📑</span>
+                海量模板
+            </button>
+            <button class="tab-btn" onclick="switchTab('preview')">
+                <span class="tab-icon">👁️</span>
+                预览编辑
+            </button>
+        </div>
+
+        <!-- Profile Section -->
+        <section id="profile-section" class="content-section active">
+            <!-- Photo Upload -->
+            <div class="card">
+                <h3 class="card-title">📷 个人照片</h3>
+                <div class="photo-upload-section">
+                    <div class="photo-preview" id="photoPreview" onclick="document.getElementById('photoInput').click()">
+                        <div class="placeholder">
+                            <div class="placeholder-icon">📷</div>
+                            <div>点击上传照片</div>
+                        </div>
+                    </div>
+                    <div class="photo-info">
+                        <h4>上传您的证件照</h4>
+                        <p>支持 JPG、PNG 格式，文件大小不超过 2MB</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('photoInput').click()">
+                            选择照片
+                        </button>
+                    </div>
+                </div>
+                <input type="file" id="photoInput" class="hidden-input" accept="image/*" onchange="handlePhotoUpload(event)">
+            </div>
+
+            <!-- Basic Info -->
+            <div class="card">
+                <h3 class="card-title">📝 基本信息</h3>
+                <div class="profile-form">
+                    <div class="form-group">
+                        <label class="form-label">姓名 *</label>
+                        <input type="text" class="form-input" id="fullName" placeholder="请输入您的姓名" onchange="saveProfile()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">求职意向</label>
+                        <input type="text" class="form-input" id="jobTitle" placeholder="例如：前端开发工程师" onchange="saveProfile()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-input" id="email" placeholder="example@email.com" onchange="saveProfile()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">手机号码</label>
+                        <input type="tel" class="form-input" id="phone" placeholder="138-0000-0000" onchange="saveProfile()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">所在城市</label>
+                        <input type="text" class="form-input" id="city" placeholder="例如：北京市" onchange="saveProfile()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">出生年月</label>
+                        <input type="text" class="form-input" id="birthdate" placeholder="例如：1995年6月" onchange="saveProfile()">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">个人简介</label>
+                        <textarea class="form-input" id="summary" placeholder="简要介绍一下自己，突出您的优势和特点..." onchange="saveProfile()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Work Experience -->
+            <div class="card">
+                <h3 class="card-title">💼 工作经历</h3>
+                <div class="item-list" id="experienceList">
+                    <!-- Items will be added here -->
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="addExperience()">
+                        ➕ 添加工作经历
+                    </button>
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="card">
+                <h3 class="card-title">🎓 教育背景</h3>
+                <div class="item-list" id="educationList">
+                    <!-- Items will be added here -->
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="addEducation()">
+                        ➕ 添加教育经历
+                    </button>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="card">
+                <h3 class="card-title">🛠️ 专业技能</h3>
+                <div class="skills-container" id="skillsContainer">
+                    <!-- Skill tags will be added here -->
+                </div>
+                <div class="add-skill" style="margin-top: 1rem;">
+                    <input type="text" id="newSkillInput" placeholder="输入技能名称，按回车添加">
+                    <button onclick="addSkill()">添加</button>
+                </div>
+            </div>
+
+            <!-- Projects -->
+            <div class="card">
+                <h3 class="card-title">🚀 项目经验</h3>
+                <div class="item-list" id="projectList">
+                    <!-- Items will be added here -->
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="addProject()">
+                        ➕ 添加项目
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Templates Section -->
+        <section id="templates-section" class="content-section">
+            <div class="card">
+                <h3 class="card-title">🎨 选择简历模板</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    从下方选择您喜欢的模板风格，点击即可应用到您的简历中
+                </p>
+                <div class="template-gallery" id="templateGallery">
+                    <!-- Templates will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Section -->
+        <section id="preview-section" class="content-section">
+            <div class="preview-container">
+                <div class="resume-preview" id="resumePreview">
+                    <!-- Resume preview will be rendered here -->
+                </div>
+                <div class="resume-controls">
+                    <h3 class="card-title">📄 简历控制</h3>
+                    
+                    <div class="control-group">
+                        <label class="control-label">选择模板</label>
+                        <div class="template-selector" id="templateSelector">
+                            <!-- Template thumbnails will be rendered here -->
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">操作</label>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" onclick="exportPDF()">
+                                📥 导出PDF
+                            </button>
+                            <button class="btn btn-secondary" onclick="printResume()">
+                                🖨️ 打印简历
+                            </button>
+                            <button class="btn btn-primary" onclick="switchTab('templates')">
+                                🔄 更换模板
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Template definitions
+        const templates = [
+            {
+                id: 't1',
+                name: '经典商务',
+                style: '专业稳重',
+                class: 'resume-t1',
+                color: '#2c3e50'
+            },
+            {
+                id: 't2',
+                name: '现代渐变',
+                style: '时尚活力',
+                class: 'resume-t2',
+                color: '#667eea'
+            },
+            {
+                id: 't3',
+                name: '简约清新',
+                style: '简洁大方',
+                class: 'resume-t3',
+                color: '#333333'
+            },
+            {
+                id: 't4',
+                name: '创意深色',
+                style: '个性独特',
+                class: 'resume-t4',
+                color: '#e94560'
+            },
+            {
+                id: 't5',
+                name: '高管精英',
+                style: '高端大气',
+                class: 'resume-t5',
+                color: '#1a365d'
+            },
+            {
+                id: 't6',
+                name: '双栏布局',
+                style: '结构清晰',
+                class: 'resume-t6',
+                color: '#2d3748'
+            }
+        ];
+
+        // Application state
+        let state = {
+            photo: null,
+            profile: {
+                fullName: '',
+                jobTitle: '',
+                email: '',
+                phone: '',
+                city: '',
+                birthdate: '',
+                summary: ''
+            },
+            experience: [],
+            education: [],
+            skills: [],
+            projects: [],
+            currentTemplate: 't1'
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderTemplates();
+            renderProfile();
+            renderPreview();
+            initSkillInput();
+        });
+
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('resumeBuilderState');
+            if (saved) {
+                state = JSON.parse(saved);
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem('resumeBuilderState', JSON.stringify(state));
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`${tab}-section`).classList.add('active');
+
+            if (tab === 'preview') {
+                renderPreview();
+            }
+        }
+
+        // Photo handling
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.size > 2 * 1024 * 1024) {
+                showToast('图片大小不能超过2MB', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.photo = e.target.result;
+                saveState();
+                updatePhotoPreview();
+                showToast('照片上传成功！');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updatePhotoPreview() {
+            const preview = document.getElementById('photoPreview');
+            if (state.photo) {
+                preview.innerHTML = `<img src="${state.photo}" alt="个人照片">`;
+            } else {
+                preview.innerHTML = `
+                    <div class="placeholder">
+                        <div class="placeholder-icon">📷</div>
+                        <div>点击上传照片</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Profile handling
+        function saveProfile() {
+            state.profile = {
+                fullName: document.getElementById('fullName').value,
+                jobTitle: document.getElementById('jobTitle').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                city: document.getElementById('city').value,
+                birthdate: document.getElementById('birthdate').value,
+                summary: document.getElementById('summary').value
+            };
+            saveState();
+        }
+
+        function renderProfile() {
+            document.getElementById('fullName').value = state.profile.fullName || '';
+            document.getElementById('jobTitle').value = state.profile.jobTitle || '';
+            document.getElementById('email').value = state.profile.email || '';
+            document.getElementById('phone').value = state.profile.phone || '';
+            document.getElementById('city').value = state.profile.city || '';
+            document.getElementById('birthdate').value = state.profile.birthdate || '';
+            document.getElementById('summary').value = state.profile.summary || '';
+            
+            updatePhotoPreview();
+            renderSkills();
+            renderExperienceList();
+            renderEducationList();
+            renderProjectList();
+        }
+
+        // Skills handling
+        function initSkillInput() {
+            const input = document.getElementById('newSkillInput');
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addSkill();
+                }
+            });
+        }
+
+        function addSkill() {
+            const input = document.getElementById('newSkillInput');
+            const skill = input.value.trim();
+            if (skill && !state.skills.includes(skill)) {
+                state.skills.push(skill);
+                saveState();
+                renderSkills();
+                input.value = '';
+            }
+        }
+
+        function removeSkill(skill) {
+            state.skills = state.skills.filter(s => s !== skill);
+            saveState();
+            renderSkills();
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = state.skills.map(skill => `
+                <span class="skill-tag">
+                    ${skill}
+                    <span class="remove" onclick="removeSkill('${skill}')">×</span>
+                </span>
+            `).join('');
+        }
+
+        // Experience handling
+        function addExperience() {
+            state.experience.push({
+                id: Date.now(),
+                company: '',
+                position: '',
+                startDate: '',
+                endDate: '',
+                description: ''
+            });
+            saveState();
+            renderExperienceList();
+        }
+
+        function removeExperience(id) {
+            state.experience = state.experience.filter(e => e.id !== id);
+            saveState();
+            renderExperienceList();
+        }
+
+        function updateExperience(id, field, value) {
+            const exp = state.experience.find(e => e.id === id);
+            if (exp) {
+                exp[field] = value;
+                saveState();
+            }
+        }
+
+        function renderExperienceList() {
+            const container = document.getElementById('experienceList');
+            if (state.experience.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💼</div>
+                        <p>还没有工作经历，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = state.experience.map(exp => `
+                <div class="item-entry">
+                    <button class="remove-btn" onclick="removeExperience(${exp.id})">×</button>
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label class="form-label">公司名称</label>
+                            <input type="text" class="form-input" value="${exp.company}" 
+                                onchange="updateExperience(${exp.id}, 'company', this.value)" placeholder="公司名称">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">职位</label>
+                            <input type="text" class="form-input" value="${exp.position}"
+                                onchange="updateExperience(${exp.id}, 'position', this.value)" placeholder="职位名称">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">开始时间</label>
+                            <input type="text" class="form-input" value="${exp.startDate}"
+                                onchange="updateExperience(${exp.id}, 'startDate', this.value)" placeholder="2020年1月">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">结束时间</label>
+                            <input type="text" class="form-input" value="${exp.endDate}"
+                                onchange="updateExperience(${exp.id}, 'endDate', this.value)" placeholder="至今">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">工作描述</label>
+                            <textarea class="form-input" 
+                                onchange="updateExperience(${exp.id}, 'description', this.value)" 
+                                placeholder="描述您的工作内容和成就...">${exp.description}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Education handling
+        function addEducation() {
+            state.education.push({
+                id: Date.now(),
+                school: '',
+                degree: '',
+                major: '',
+                startDate: '',
+                endDate: ''
+            });
+            saveState();
+            renderEducationList();
+        }
+
+        function removeEducation(id) {
+            state.education = state.education.filter(e => e.id !== id);
+            saveState();
+            renderEducationList();
+        }
+
+        function updateEducation(id, field, value) {
+            const edu = state.education.find(e => e.id === id);
+            if (edu) {
+                edu[field] = value;
+                saveState();
+            }
+        }
+
+        function renderEducationList() {
+            const container = document.getElementById('educationList');
+            if (state.education.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎓</div>
+                        <p>还没有教育经历，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = state.education.map(edu => `
+                <div class="item-entry">
+                    <button class="remove-btn" onclick="removeEducation(${edu.id})">×</button>
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label class="form-label">学校名称</label>
+                            <input type="text" class="form-input" value="${edu.school}"
+                                onchange="updateEducation(${edu.id}, 'school', this.value)" placeholder="学校名称">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">学历</label>
+                            <input type="text" class="form-input" value="${edu.degree}"
+                                onchange="updateEducation(${edu.id}, 'degree', this.value)" placeholder="本科/硕士/博士">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">专业</label>
+                            <input type="text" class="form-input" value="${edu.major}"
+                                onchange="updateEducation(${edu.id}, 'major', this.value)" placeholder="专业名称">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">时间</label>
+                            <input type="text" class="form-input" value="${edu.startDate} - ${edu.endDate}"
+                                onchange="updateEducationDate(${edu.id}, this.value)" placeholder="2016年 - 2020年">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateEducationDate(id, value) {
+            const parts = value.split(' - ');
+            const edu = state.education.find(e => e.id === id);
+            if (edu) {
+                edu.startDate = parts[0] || '';
+                edu.endDate = parts[1] || '';
+                saveState();
+            }
+        }
+
+        // Project handling
+        function addProject() {
+            state.projects.push({
+                id: Date.now(),
+                name: '',
+                role: '',
+                date: '',
+                description: ''
+            });
+            saveState();
+            renderProjectList();
+        }
+
+        function removeProject(id) {
+            state.projects = state.projects.filter(p => p.id !== id);
+            saveState();
+            renderProjectList();
+        }
+
+        function updateProject(id, field, value) {
+            const proj = state.projects.find(p => p.id === id);
+            if (proj) {
+                proj[field] = value;
+                saveState();
+            }
+        }
+
+        function renderProjectList() {
+            const container = document.getElementById('projectList');
+            if (state.projects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🚀</div>
+                        <p>还没有项目经验，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = state.projects.map(proj => `
+                <div class="item-entry">
+                    <button class="remove-btn" onclick="removeProject(${proj.id})">×</button>
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label class="form-label">项目名称</label>
+                            <input type="text" class="form-input" value="${proj.name}"
+                                onchange="updateProject(${proj.id}, 'name', this.value)" placeholder="项目名称">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">担任角色</label>
+                            <input type="text" class="form-input" value="${proj.role}"
+                                onchange="updateProject(${proj.id}, 'role', this.value)" placeholder="项目负责人/开发人员">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">时间</label>
+                            <input type="text" class="form-input" value="${proj.date}"
+                                onchange="updateProject(${proj.id}, 'date', this.value)" placeholder="2023年1月 - 2023年6月">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">项目描述</label>
+                            <textarea class="form-input"
+                                onchange="updateProject(${proj.id}, 'description', this.value)"
+                                placeholder="描述项目背景、技术栈和您的贡献...">${proj.description}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Template rendering
+        function renderTemplates() {
+            const gallery = document.getElementById('templateGallery');
+            const selector = document.getElementById('templateSelector');
+
+            const html = templates.map(t => `
+                <div class="template-card ${state.currentTemplate === t.id ? 'selected' : ''}" 
+                     onclick="selectTemplate('${t.id}')">
+                    <div class="template-preview">
+                        <div class="${t.class}" style="width: 100%; height: 100%; transform: scale(0.5); transform-origin: top left; pointer-events: none;">
+                            ${getTemplatePreviewHTML(t.id)}
+                        </div>
+                    </div>
+                    <div class="template-info">
+                        <div class="template-name">${t.name}</div>
+                        <div class="template-style">${t.style}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            gallery.innerHTML = html;
+
+            selector.innerHTML = templates.map(t => `
+                <div class="template-thumb ${state.currentTemplate === t.id ? 'active' : ''}"
+                     style="background: ${t.color};"
+                     onclick="selectTemplate('${t.id}')"
+                     title="${t.name}">
+                </div>
+            `).join('');
+        }
+
+        function getTemplatePreviewHTML(templateId) {
+            const p = state.profile;
+            const photo = state.photo || '';
+            
+            switch(templateId) {
+                case 't1':
+                    return `
+                        <div style="padding: 20px; text-align: center;">
+                            <div style="font-size: 18px; font-weight: bold; margin-bottom: 8px;">${p.fullName || '张三'}</div>
+                            <div style="font-size: 12px; color: #666;">${p.jobTitle || '前端开发工程师'}</div>
+                            <div style="font-size: 10px; color: #999; margin-top: 8px;">
+                                ${p.email || 'email@example.com'} | ${p.phone || '138-0000-0000'}
+                            </div>
+                        </div>
+                    `;
+                case 't2':
+                    return `
+                        <div style="display: flex; gap: 15px;">
+                            <div style="width: 80px; background: linear-gradient(135deg, #667eea, #764ba2); padding: 15px; border-radius: 8px; color: white; font-size: 12px;">
+                                <div style="width: 50px; height: 60px; background: white; border-radius: 4px; margin: 0 auto 10px;"></div>
+                                <div style="font-size: 11px; text-align: center;">${p.fullName || '姓名'}</div>
+                            </div>
+                            <div style="flex: 1; padding: 10px;">
+                                <div style="font-size: 14px; font-weight: bold;">${p.fullName || '张三'}</div>
+                                <div style="font-size: 11px; color: #666;">${p.jobTitle || '职位'}</div>
+                            </div>
+                        </div>
+                    `;
+                case 't3':
+                    return `
+                        <div style="padding: 20px;">
+                            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                                <div style="width: 50px; height: 60px; background: #eee;"></div>
+                                <div>
+                                    <div style="font-size: 16px; font-weight: bold;">${p.fullName || '张三'}</div>
+                                    <div style="font-size: 11px; color: #666;">${p.jobTitle || '职位'}</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 10px;">
+                                简约风格简历
+                            </div>
+                        </div>
+                    `;
+                case 't4':
+                    return `
+                        <div style="background: linear-gradient(180deg, #1a1a2e, #16213e); color: white; padding: 20px; border-radius: 8px;">
+                            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                                <div style="width: 50px; height: 60px; background: #e94560; border-radius: 6px;"></div>
+                                <div>
+                                    <div style="font-size: 14px; font-weight: bold; background: linear-gradient(90deg, #e94560, #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${p.fullName || '张三'}</div>
+                                    <div style="font-size: 11px; color: #aaa;">${p.jobTitle || '职位'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                case 't5':
+                    return `
+                        <div style="padding: 20px; border: 1px solid #e0e0e0;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 18px; font-weight: bold; color: #1a365d;">${p.fullName || '张三'}</div>
+                                <div style="font-size: 12px; color: #666;">${p.jobTitle || '职位'}</div>
+                            </div>
+                        </div>
+                    `;
+                case 't6':
+                    return `
+                        <div style="display: grid; grid-template-columns: 35% 1fr; gap: 0; overflow: hidden; height: 100%;">
+                            <div style="background: #2d3748; color: white; padding: 15px;">
+                                <div style="width: 40px; height: 50px; background: white; margin: 0 auto 10px; border-radius: 4px;"></div>
+                            </div>
+                            <div style="padding: 15px;">
+                                <div style="font-size: 14px; font-weight: bold;">${p.fullName || '张三'}</div>
+                            </div>
+                        </div>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        function selectTemplate(templateId) {
+            state.currentTemplate = templateId;
+            saveState();
+            renderTemplates();
+            renderPreview();
+            showToast('模板已更新！');
+        }
+
+        // Render full resume preview
+        function renderPreview() {
+            const container = document.getElementById('resumePreview');
+            const template = templates.find(t => t.id === state.currentTemplate);
+            
+            container.innerHTML = `
+                <div class="resume-template ${template.class}">
+                    ${generateResumeHTML(template.id)}
+                </div>
+            `;
+        }
+
+        function generateResumeHTML(templateId) {
+            const p = state.profile;
+            const photo = state.photo;
+            const { experience, education, skills, projects } = state;
+
+            const formatDate = (start, end) => {
+                if (!start && !end) return '';
+                return `${start || ''} - ${end || '至今'}`;
+            };
+
+            const renderExperience = () => experience.map(exp => `
+                <div class="experience-item">
+                    <div class="item-header">
+                        <span class="item-title">${exp.position || '职位'}</span>
+                        <span class="item-date">${formatDate(exp.startDate, exp.endDate)}</span>
+                    </div>
+                    <div class="item-subtitle">${exp.company || '公司名称'}</div>
+                    ${exp.description ? `<div class="item-content">${exp.description}</div>` : ''}
+                </div>
+            `).join('');
+
+            const renderEducation = () => education.map(edu => `
+                <div class="education-item">
+                    <div class="item-header">
+                        <span class="item-title">${edu.school || '学校名称'}</span>
+                        <span class="item-date">${formatDate(edu.startDate, edu.endDate)}</span>
+                    </div>
+                    <div class="item-subtitle">${edu.degree || '学历'} · ${edu.major || '专业'}</div>
+                </div>
+            `).join('');
+
+            const renderSkills = () => skills.length > 0 ? `
+                <div class="skills-grid">
+                    ${skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+                </div>
+            ` : '<div style="color: #999;">暂未添加技能</div>';
+
+            const renderProjects = () => projects.map(proj => `
+                <div class="item">
+                    <div class="item-header">
+                        <span class="item-title">${proj.name || '项目名称'}</span>
+                        <span class="item-date">${proj.date || ''}</span>
+                    </div>
+                    <div class="item-subtitle">${proj.role || '担任角色'}</div>
+                    ${proj.description ? `<div class="item-content">${proj.description}</div>` : ''}
+                </div>
+            `).join('');
+
+            switch(templateId) {
+                case 't1':
+                    return `
+                        ${photo ? `<img src="${photo}" class="photo" alt="照片">` : ''}
+                        <div class="header-section">
+                            <div class="name">${p.fullName || '您的姓名'}</div>
+                            <div class="contact-info">
+                                ${p.email ? `<span class="contact-item">✉️ ${p.email}</span>` : ''}
+                                ${p.phone ? `<span class="contact-item">📱 ${p.phone}</span>` : ''}
+                                ${p.city ? `<span class="contact-item">📍 ${p.city}</span>` : ''}
+                                ${p.birthdate ? `<span class="contact-item">🎂 ${p.birthdate}</span>` : ''}
+                            </div>
+                        </div>
+                        ${p.summary ? `
+                            <div class="section">
+                                <div class="section-title">个人简介</div>
+                                <div>${p.summary}</div>
+                            </div>
+                        ` : ''}
+                        ${experience.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">工作经历</div>
+                                ${renderExperience()}
+                            </div>
+                        ` : ''}
+                        ${education.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">教育背景</div>
+                                ${renderEducation()}
+                            </div>
+                        ` : ''}
+                        ${projects.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">项目经验</div>
+                                ${renderProjects()}
+                            </div>
+                        ` : ''}
+                        ${skills.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">专业技能</div>
+                                ${renderSkills()}
+                            </div>
+                        ` : ''}
+                    `;
+
+                case 't2':
+                    return `
+                        <div class="sidebar">
+                            ${photo ? `<img src="${photo}" class="sidebar-photo" alt="照片">` : `<div class="sidebar-photo" style="background: rgba(255,255,255,0.2);"></div>`}
+                            <div class="sidebar-name">${p.fullName || '姓名'}</div>
+                            <div class="sidebar-section">
+                                <div class="sidebar-title">联系方式</div>
+                                <div class="sidebar-content">
+                                    ${p.email ? `<div class="sidebar-item">✉️ ${p.email}</div>` : ''}
+                                    ${p.phone ? `<div class="sidebar-item">📱 ${p.phone}</div>` : ''}
+                                    ${p.city ? `<div class="sidebar-item">📍 ${p.city}</div>` : ''}
+                                </div>
+                            </div>
+                            ${skills.length > 0 ? `
+                                <div class="sidebar-section">
+                                    <div class="sidebar-title">专业技能</div>
+                                    <div class="sidebar-content">
+                                        ${skills.map(s => `<div class="sidebar-item">• ${s}</div>`).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="main-content">
+                            ${p.jobTitle ? `<div style="font-size: 1.3rem; font-weight: bold; color: #667eea; margin-bottom: 20px;">${p.jobTitle}</div>` : ''}
+                            ${p.summary ? `
+                                <div class="main-section">
+                                    <div class="section-title">个人简介</div>
+                                    <div>${p.summary}</div>
+                                </div>
+                            ` : ''}
+                            ${experience.length > 0 ? `
+                                <div class="main-section">
+                                    <div class="section-title">工作经历</div>
+                                    ${renderExperience()}
+                                </div>
+                            ` : ''}
+                            ${education.length > 0 ? `
+                                <div class="main-section">
+                                    <div class="section-title">教育背景</div>
+                                    ${renderEducation()}
+                                </div>
+                            ` : ''}
+                            ${projects.length > 0 ? `
+                                <div class="main-section">
+                                    <div class="section-title">项目经验</div>
+                                    ${renderProjects()}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+
+                case 't3':
+                    return `
+                        <div class="header-section">
+                            ${photo ? `<img src="${photo}" class="photo" alt="照片">` : ''}
+                            <div class="header-info">
+                                <div class="name">${p.fullName || '您的姓名'}</div>
+                                <div class="title">${p.jobTitle || '求职意向'}</div>
+                                <div class="contact-row">
+                                    ${p.email ? `<span>${p.email}</span>` : ''}
+                                    ${p.phone ? `<span>${p.phone}</span>` : ''}
+                                    ${p.city ? `<span>${p.city}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        ${p.summary ? `
+                            <div class="section">
+                                <div class="section-title">关于我</div>
+                                <div>${p.summary}</div>
+                            </div>
+                        ` : ''}
+                        ${experience.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">经历</div>
+                                ${renderExperience()}
+                            </div>
+                        ` : ''}
+                        ${education.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">教育</div>
+                                ${renderEducation()}
+                            </div>
+                        ` : ''}
+                        ${skills.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">技能</div>
+                                ${renderSkills()}
+                            </div>
+                        ` : ''}
+                    `;
+
+                case 't4':
+                    return `
+                        <div class="header-section">
+                            ${photo ? `<img src="${photo}" class="photo" alt="照片">` : `<div class="photo" style="background: #e94560;"></div>`}
+                            <div class="header-info">
+                                <div class="name">${p.fullName || '您的姓名'}</div>
+                                <div class="title">${p.jobTitle || '职位'}</div>
+                                <div class="contact-grid">
+                                    ${p.email ? `<div class="contact-item">✉️ ${p.email}</div>` : ''}
+                                    ${p.phone ? `<div class="contact-item">📱 ${p.phone}</div>` : ''}
+                                    ${p.city ? `<div class="contact-item">📍 ${p.city}</div>` : ''}
+                                    ${p.birthdate ? `<div class="contact-item">🎂 ${p.birthdate}</div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        ${p.summary ? `
+                            <div class="section">
+                                <div class="section-title">📋 个人简介</div>
+                                <div>${p.summary}</div>
+                            </div>
+                        ` : ''}
+                        ${experience.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">💼 工作经历</div>
+                                ${renderExperience()}
+                            </div>
+                        ` : ''}
+                        ${education.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">🎓 教育背景</div>
+                                ${renderEducation()}
+                            </div>
+                        ` : ''}
+                        ${skills.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">🛠️ 专业技能</div>
+                                ${renderSkills()}
+                            </div>
+                        ` : ''}
+                    `;
+
+                case 't5':
+                    return `
+                        ${photo ? `<img src="${photo}" class="photo" alt="照片">` : ''}
+                        <div class="header-section">
+                            <div class="name">${p.fullName || '您的姓名'}</div>
+                            <div class="title">${p.jobTitle || '求职意向'}</div>
+                            <div class="contact-row">
+                                ${p.email ? `<span>${p.email}</span>` : ''}
+                                ${p.phone ? `<span>${p.phone}</span>` : ''}
+                                ${p.city ? `<span>${p.city}</span>` : ''}
+                            </div>
+                        </div>
+                        ${p.summary ? `
+                            <div class="section">
+                                <div class="section-title">个人简介</div>
+                                <div>${p.summary}</div>
+                            </div>
+                        ` : ''}
+                        ${experience.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">工作经历</div>
+                                ${renderExperience()}
+                            </div>
+                        ` : ''}
+                        ${education.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">教育背景</div>
+                                ${renderEducation()}
+                            </div>
+                        ` : ''}
+                        ${projects.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">项目经验</div>
+                                ${renderProjects()}
+                            </div>
+                        ` : ''}
+                        ${skills.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">专业技能</div>
+                                ${renderSkills()}
+                            </div>
+                        ` : ''}
+                    `;
+
+                case 't6':
+                    return `
+                        <div class="left-column">
+                            ${photo ? `<div class="photo-container"><img src="${photo}" class="photo" alt="照片"></div>` : `<div class="photo-container"><div class="photo" style="background: white;"></div></div>`}
+                            <div class="left-section">
+                                <div class="left-title">个人信息</div>
+                                <div class="left-item">
+                                    <strong>姓名</strong>
+                                    <span>${p.fullName || '姓名'}</span>
+                                </div>
+                                ${p.jobTitle ? `<div class="left-item"><strong>职位</strong><span>${p.jobTitle}</span></div>` : ''}
+                                ${p.email ? `<div class="left-item"><strong>邮箱</strong><span>${p.email}</span></div>` : ''}
+                                ${p.phone ? `<div class="left-item"><strong>电话</strong><span>${p.phone}</span></div>` : ''}
+                                ${p.city ? `<div class="left-item"><strong>城市</strong><span>${p.city}</span></div>` : ''}
+                            </div>
+                            ${skills.length > 0 ? `
+                                <div class="left-section">
+                                    <div class="left-title">专业技能</div>
+                                    ${skills.map(s => `<div class="left-item"><span>• ${s}</span></div>`).join('')}
+                                </div>
+                            ` : ''}
+                            ${education.length > 0 ? `
+                                <div class="left-section">
+                                    <div class="left-title">教育背景</div>
+                                    ${education.map(edu => `
+                                        <div class="left-item">
+                                            <strong>${edu.school || '学校'}</strong>
+                                            <span>${edu.degree || ''} ${edu.major || ''}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="right-column">
+                            <div class="name">${p.fullName || '您的姓名'}</div>
+                            <div class="title">${p.jobTitle || '职位'}</div>
+                            ${p.summary ? `
+                                <div class="right-section">
+                                    <div class="right-title">个人简介</div>
+                                    <div>${p.summary}</div>
+                                </div>
+                            ` : ''}
+                            ${experience.length > 0 ? `
+                                <div class="right-section">
+                                    <div class="right-title">工作经历</div>
+                                    ${renderExperience()}
+                                </div>
+                            ` : ''}
+                            ${projects.length > 0 ? `
+                                <div class="right-section">
+                                    <div class="right-title">项目经验</div>
+                                    ${renderProjects()}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+
+                default:
+                    return '';
+            }
+        }
+
+        // Export functions
+        function exportPDF() {
+            const element = document.querySelector('.resume-template');
+            const opt = {
+                margin: 10,
+                filename: `${state.profile.fullName || '简历'}_简历.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            showToast('正在生成PDF，请稍候...');
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('PDF导出成功！', 'success');
+            }).catch(() => {
+                showToast('PDF导出失败，请重试', 'error');
+            });
+        }
+
+        function printResume() {
+            window.print();
+        }
+
+        function clearAllData() {
+            if (confirm('确定要清空所有数据吗？此操作不可撤销。')) {
+                localStorage.removeItem('resumeBuilderState');
+                state = {
+                    photo: null,
+                    profile: {
+                        fullName: '',
+                        jobTitle: '',
+                        email: '',
+                        phone: '',
+                        city: '',
+                        birthdate: '',
+                        summary: ''
+                    },
+                    experience: [],
+                    education: [],
+                    skills: [],
+                    projects: [],
+                    currentTemplate: 't1'
+                };
+                renderProfile();
+                renderTemplates();
+                renderPreview();
+                showToast('数据已清空', 'success');
+            }
+        }
+
+        // Toast notification
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
