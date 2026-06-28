@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>✨ 精美简历制作器 · 20 款模板</title>
+<style>
+/* ===================================================================
+   ROOT & RESET
+=================================================================== */
+:root{
+  --app-bg:#0f0f1a;--app-bar:#1a1a2e;--panel-bg:#16213e;
+  --card:#0f3460;--border:rgba(108,99,255,.25);
+  --primary:#6c63ff;--secondary:#ff6584;--accent:#43e97b;
+  --text:#e0e0e0;--muted:#8888a0;--white:#fff;
+  --radius:12px;--shadow:0 8px 32px rgba(108,99,255,.2);
+  --sidebar-w:380px;--topbar-h:60px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--app-bg);color:var(--text);font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+
+/* ===================================================================
+   TOP BAR
+=================================================================== */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--topbar-h);z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;background:var(--app-bar);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 20px rgba(0,0,0,.4);
+}
+.logo{
+  font-size:1.2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  white-space:nowrap;
+}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.btn-sm{
+  padding:7px 16px;border-radius:8px;font-size:.82rem;font-weight:600;
+  cursor:pointer;border:none;display:flex;align-items:center;gap:6px;
+  transition:all .2s;
+}
+.btn-outline-sm{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline-sm:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary-sm{background:linear-gradient(135deg,var(--primary),#8b5cf6);color:#fff}
+.btn-primary-sm:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(108,99,255,.4)}
+.btn-green-sm{background:linear-gradient(135deg,#43e97b,#38f9d7);color:#111}
+.btn-green-sm:hover{transform:translateY(-1px)}
+.btn-red-sm{background:linear-gradient(135deg,#ff6584,#e05f3a);color:#fff}
+.saved-badge{
+  font-size:.75rem;color:var(--accent);
+  display:flex;align-items:center;gap:4px;
+  opacity:0;transition:opacity .5s;
+}
+.saved-badge.show{opacity:1}
+
+/* ===================================================================
+   LAYOUT
+=================================================================== */
+#layout{
+  display:flex;height:100vh;
+  padding-top:var(--topbar-h);
+}
+
+/* ===================================================================
+   FORM PANEL (LEFT)
+=================================================================== */
+#form-panel{
+  width:var(--sidebar-w);flex-shrink:0;
+  height:calc(100vh - var(--topbar-h));
+  overflow-y:auto;overflow-x:hidden;
+  background:var(--panel-bg);
+  border-right:1px solid var(--border);
+}
+
+/* Template Gallery */
+#tpl-gallery{
+  padding:14px 16px 10px;
+  border-bottom:1px solid var(--border);
+  background:var(--app-bar);
+}
+#tpl-gallery h3{
+  font-size:.8rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;
+}
+.tpl-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
+.tpl-thumb{
+  aspect-ratio:.7;border-radius:6px;cursor:pointer;
+  border:2px solid transparent;transition:all .2s;
+  overflow:hidden;position:relative;
+}
+.tpl-thumb:hover{transform:scale(1.05)}
+.tpl-thumb.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(108,99,255,.4)}
+.tpl-thumb-inner{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;
+}
+.tpl-name{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(0,0,0,.7);font-size:.55rem;
+  text-align:center;padding:2px 1px;color:#fff;
+  opacity:0;transition:opacity .2s;
+}
+.tpl-thumb:hover .tpl-name{opacity:1}
+
+/* Form Tabs */
+.form-tabs{
+  display:flex;overflow-x:auto;gap:0;
+  background:var(--app-bar);border-bottom:1px solid var(--border);
+  padding:0 10px;
+}
+.form-tab{
+  padding:10px 14px;font-size:.78rem;font-weight:600;
+  color:var(--muted);cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:all .2s;
+  flex-shrink:0;
+}
+.form-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.form-tab:hover:not(.active){color:var(--text)}
+
+/* Form Content */
+.form-section{display:none;padding:16px}
+.form-section.active{display:block}
+.field-group{margin-bottom:14px}
+.field-label{
+  display:block;font-size:.78rem;font-weight:600;
+  color:var(--muted);margin-bottom:5px;
+}
+.field-input,.field-textarea,.field-select{
+  width:100%;padding:9px 12px;border-radius:8px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--text);font-size:.88rem;font-family:inherit;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field-input:focus,.field-textarea:focus,.field-select:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,99,255,.12);
+}
+.field-textarea{resize:vertical;min-height:80px;line-height:1.6}
+.field-select{cursor:pointer}
+.field-select option{background:var(--app-bar)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* Dynamic Items */
+.dyn-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.dyn-item{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px;position:relative;
+}
+.dyn-item-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;cursor:pointer;user-select:none;
+}
+.dyn-item-title{font-size:.85rem;font-weight:600;color:var(--text)}
+.dyn-item-actions{display:flex;gap:6px}
+.dyn-btn{
+  width:26px;height:26px;border-radius:6px;border:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;cursor:pointer;transition:all .2s;
+}
+.dyn-btn-del{background:rgba(255,101,132,.15);color:var(--secondary)}
+.dyn-btn-del:hover{background:var(--secondary);color:#fff}
+.dyn-btn-up,.dyn-btn-dn{background:rgba(108,99,255,.1);color:var(--primary)}
+.dyn-btn-up:hover,.dyn-btn-dn:hover{background:var(--primary);color:#fff}
+.dyn-collapsed .dyn-item-body{display:none}
+.add-btn{
+  width:100%;padding:9px;border-radius:8px;border:1px dashed var(--border);
+  background:transparent;color:var(--primary);font-size:.82rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.add-btn:hover{background:rgba(108,99,255,.08);border-color:var(--primary)}
+
+/* Skill level */
+.skill-level-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.skill-level-row .field-input{flex:1}
+.skill-dots{display:flex;gap:4px}
+.skill-dot{
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--border);cursor:pointer;transition:all .2s;
+}
+.skill-dot.filled{background:var(--primary);border-color:var(--primary)}
+
+/* ===================================================================
+   PREVIEW PANEL (RIGHT)
+=================================================================== */
+#preview-panel{
+  flex:1;overflow:auto;
+  background:#2a2a3e;
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 20px 40px;
+}
+#preview-wrap{
+  position:relative;
+  transform-origin:top center;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  transition:all .3s;
+}
+#resume-preview{
+  width:794px;min-height:1123px;
+  background:#fff;color:#222;
+  overflow:hidden;
+}
+
+/* ===================================================================
+   MODAL
+=================================================================== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.7);display:none;
+  align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal-box{
+  background:var(--panel-bg);border:1px solid var(--border);
+  border-radius:16px;padding:28px;max-width:480px;width:90%;
+  box-shadow:var(--shadow);
+}
+.modal-box h3{font-size:1.1rem;font-weight:700;margin-bottom:12px}
+.modal-box p{color:var(--muted);margin-bottom:20px;line-height:1.6}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* ===================================================================
+   PRINT STYLES
+=================================================================== */
+@media print{
+  #topbar,#form-panel,#tpl-gallery{display:none!important}
+  #layout{display:block;padding:0}
+  #preview-panel{background:none!important;padding:0!important}
+  #preview-wrap{transform:none!important;box-shadow:none!important}
+  #resume-preview{width:100%!important;min-height:auto!important}
+}
+
+/* ===================================================================
+   RESUME BASE STYLES (shared across all templates)
+=================================================================== */
+.resume *{box-sizing:border-box;margin:0;padding:0}
+.resume{font-family:sans-serif;font-size:13px;line-height:1.5;color:#333}
+
+/* ===== LAYOUT A: SIDEBAR ===== */
+.resume.la{display:flex;min-height:1123px}
+.resume.la .r-sidebar{
+  width:260px;flex-shrink:0;padding:32px 22px;
+  display:flex;flex-direction:column;gap:20px;
+}
+.resume.la .r-main{flex:1;padding:32px 28px;overflow:hidden}
+.resume.la .r-photo{
+  width:90px;height:90px;border-radius:50%;
+  margin:0 auto 12px;overflow:hidden;background:#ddd;
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+}
+.resume.la .r-photo img{width:100%;height:100%;object-fit:cover}
+.resume.la .r-name-wrap{text-align:center;margin-bottom:4px}
+.resume.la .r-name{font-size:1.25rem;font-weight:800;line-height:1.2}
+.resume.la .r-title{font-size:.78rem;text-align:center;opacity:.8;font-weight:600}
+
+/* ===== LAYOUT B: BANNER ===== */
+.resume.lb .r-banner{padding:28px 32px;display:flex;align-items:center;gap:24px}
+.resume.lb .r-photo{
+  width:80px;height:80px;border-radius:50%;overflow:hidden;
+  background:#ddd;display:flex;align-items:center;justify-content:center;font-size:32px;
+  flex-shrink:0;
+}
+.resume.lb .r-photo img{width:100%;height:100%;object-fit:cover}
+.resume.lb .r-id .r-name{font-size:1.6rem;font-weight:800}
+.resume.lb .r-id .r-title{font-size:.88rem;opacity:.85;margin-top:2px}
+.resume.lb .r-id .r-contacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:.75rem;opacity:.85}
+.resume.lb .r-body{display:flex;gap:0;padding:0}
+.resume.lb .r-col-main{flex:1;padding:20px 24px 24px}
+.resume.lb .r-col-side{width:240px;flex-shrink:0;padding:20px 20px 24px}
+
+/* ===== LAYOUT C: CLASSIC ===== */
+.resume.lc .r-header{padding:28px 36px 20px;border-bottom:3px solid #ddd}
+.resume.lc .r-name{font-size:2rem;font-weight:800}
+.resume.lc .r-title{font-size:.9rem;margin-top:2px}
+.resume.lc .r-contacts{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:.78rem}
+.resume.lc .r-body{padding:0 36px 32px;display:flex;gap:28px}
+.resume.lc .r-col-main{flex:1}
+.resume.lc .r-col-side{width:220px;flex-shrink:0}
+
+/* ===== LAYOUT D: MODERN CARD ===== */
+.resume.ld .r-top{
+  display:flex;align-items:center;gap:24px;padding:28px 32px;
+}
+.resume.ld .r-photo{
+  width:88px;height:88px;border-radius:16px;overflow:hidden;
+  background:#ddd;display:flex;align-items:center;justify-content:center;font-size:34px;
+  flex-shrink:0;
+}
+.resume.ld .r-photo img{width:100%;height:100%;object-fit:cover}
+.resume.ld .r-id .r-name{font-size:1.7rem;font-weight:800}
+.resume.ld .r-id .r-title{font-size:.9rem;margin-top:2px;opacity:.8}
+.resume.ld .r-id .r-contacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:.75rem}
+.resume.ld .r-cards{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 24px 24px}
+.resume.ld .r-card{padding:14px 16px;border:1px solid #eee;margin:-1px 0 0 -1px}
+
+/* ===== SHARED SECTION STYLES ===== */
+.r-sec-title{
+  font-size:.72rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:10px;padding-bottom:5px;
+}
+.r-entry{margin-bottom:12px}
+.r-entry-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+.r-entry-title{font-weight:700;font-size:.88rem}
+.r-entry-sub{font-size:.78rem;opacity:.7;font-weight:600}
+.r-entry-date{font-size:.72rem;opacity:.65;white-space:nowrap}
+.r-entry-desc{font-size:.78rem;margin-top:4px;opacity:.8;line-height:1.6}
+.r-entry-desc li{margin-left:14px;margin-bottom:2px}
+.r-skill-bar-wrap{margin-bottom:7px}
+.r-skill-bar-label{display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:3px}
+.r-skill-bar-bg{height:5px;border-radius:3px;background:rgba(0,0,0,.08)}
+.r-skill-bar{height:100%;border-radius:3px}
+.r-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.r-tag{
+  padding:2px 9px;border-radius:50px;font-size:.7rem;font-weight:600;
+}
+.r-contact-item{display:flex;align-items:center;gap:6px;font-size:.75rem;margin-bottom:6px}
+.r-contact-item span:first-child{width:16px;text-align:center;opacity:.6}
+.r-divider{height:1px;background:currentColor;opacity:.1;margin:12px 0}
+.r-summary{font-size:.8rem;line-height:1.7;opacity:.8}
+
+/* ===================================================================
+   TEMPLATE THEMES (T1–T20)
+=================================================================== */
+
+/* ---- T1: 深空极简 (sidebar) ---- */
+.t1.la .r-sidebar{background:#1a1a2e;color:#e0e0f0}
+.t1.la .r-main{background:#0f0f1a;color:#d0d0e8}
+.t1 .r-sec-title{color:#6c63ff;border-bottom:2px solid #6c63ff33}
+.t1 .r-skill-bar{background:linear-gradient(90deg,#6c63ff,#8b5cf6)}
+.t1 .r-tag{background:#6c63ff22;color:#9b8fff;border:1px solid #6c63ff44}
+.t1 .r-name{color:#e0e0f8}
+.t1.la .r-title{color:#6c63ff}
+.t1 .r-entry-title{color:#c0c0e8}
+
+/* ---- T2: 商务精英 (sidebar) ---- */
+.t2.la .r-sidebar{background:#1e3a5f;color:#e8f4fd}
+.t2.la .r-main{background:#fff;color:#1a1a2e}
+.t2 .r-sec-title{color:#1e3a5f;border-bottom:2px solid #1e3a5f}
+.t2 .r-skill-bar{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.t2 .r-tag{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
+.t2.la .r-title{color:#93c5fd}
+.t2 .r-name{color:#1e3a5f}
+
+/* ---- T3: 活力橙意 (sidebar) ---- */
+.t3.la .r-sidebar{background:#ff6b35;color:#fff}
+.t3.la .r-main{background:#fffbf7;color:#2d1a0e}
+.t3 .r-sec-title{color:#ff6b35;border-bottom:2px solid #ff6b3533}
+.t3 .r-skill-bar{background:linear-gradient(90deg,#ff6b35,#ffb347)}
+.t3 .r-tag{background:#fff3eb;color:#d45500;border:1px solid #ffd4b3}
+.t3.la .r-title{color:#ffe8d6}
+
+/* ---- T4: 自然绿意 (sidebar) ---- */
+.t4.la .r-sidebar{background:#2d6a4f;color:#d8f3dc}
+.t4.la .r-main{background:#f9fdfb;color:#1b3d2a}
+.t4 .r-sec-title{color:#2d6a4f;border-bottom:2px solid #2d6a4f44}
+.t4 .r-skill-bar{background:linear-gradient(90deg,#52b788,#2d6a4f)}
+.t4 .r-tag{background:#d8f3dc;color:#1b5e35;border:1px solid #b7e4c7}
+.t4.la .r-title{color:#b7e4c7}
+
+/* ---- T5: 玫瑰优雅 (sidebar) ---- */
+.t5.la .r-sidebar{background:#c9184a;color:#ffe4ec}
+.t5.la .r-main{background:#fff0f5;color:#4a0020}
+.t5 .r-sec-title{color:#c9184a;border-bottom:2px solid #c9184a44}
+.t5 .r-skill-bar{background:linear-gradient(90deg,#c9184a,#ff758f)}
+.t5 .r-tag{background:#ffe4ec;color:#9e0033;border:1px solid #ffb3c6}
+.t5.la .r-title{color:#ffb3c6}
+
+/* ---- T6: 午夜金典 (banner) ---- */
+.t6.lb .r-banner{background:#0d1b2a;color:#fff}
+.t6.lb .r-col-main{background:#fff;color:#1a1a2a}
+.t6.lb .r-col-side{background:#f0f2f5;color:#1a1a2a}
+.t6 .r-sec-title{color:#b8860b;border-bottom:2px solid #ffd700}
+.t6 .r-skill-bar{background:linear-gradient(90deg,#b8860b,#ffd700)}
+.t6 .r-tag{background:#fffbe8;color:#7a5c00;border:1px solid #ffd700}
+.t6.lb .r-id .r-title{color:#ffd700}
+
+/* ---- T7: 极简留白 (banner) ---- */
+.t7.lb .r-banner{background:#f5f5f0;color:#1a1a1a;border-bottom:3px solid #333}
+.t7.lb .r-col-main{background:#fff;color:#1a1a1a}
+.t7.lb .r-col-side{background:#fafafa;color:#1a1a1a;border-left:1px solid #eee}
+.t7 .r-sec-title{color:#333;border-bottom:1px solid #ddd}
+.t7 .r-skill-bar{background:#333}
+.t7 .r-tag{background:#f0f0f0;color:#444;border:1px solid #ddd}
+.t7.lb .r-id .r-title{color:#666}
+
+/* ---- T8: 赛博霓虹 (banner) ---- */
+.t8.lb .r-banner{background:#0a0a0f;color:#00ffcc}
+.t8.lb .r-col-main{background:#0f0f1a;color:#c0ffd8}
+.t8.lb .r-col-side{background:#080810;color:#c0ffd8;border-left:1px solid #00ffcc22}
+.t8 .r-sec-title{color:#00ffcc;border-bottom:1px solid #00ffcc55;font-family:monospace}
+.t8 .r-skill-bar{background:linear-gradient(90deg,#00ffcc,#0080ff)}
+.t8 .r-tag{background:#00ffcc11;color:#00ffcc;border:1px solid #00ffcc44}
+.t8 .r-name{color:#fff;text-shadow:0 0 20px #00ffcc}
+.t8.lb .r-id .r-title{color:#0080ff}
+
+/* ---- T9: 复古羊皮 (banner) ---- */
+.t9.lb .r-banner{background:#5c3a1e;color:#fdf8f0}
+.t9.lb .r-col-main{background:#fdf8f0;color:#3a2010}
+.t9.lb .r-col-side{background:#f5ead8;color:#3a2010}
+.t9 .r-sec-title{color:#8b4513;border-bottom:2px solid #d2a679;font-style:italic}
+.t9 .r-skill-bar{background:linear-gradient(90deg,#8b4513,#d2691e)}
+.t9 .r-tag{background:#f5dfc5;color:#6b3410;border:1px solid #c49a6c}
+.t9.lb .r-id .r-title{color:#f5c99a}
+
+/* ---- T10: 天空蔚蓝 (banner) ---- */
+.t10.lb .r-banner{background:linear-gradient(135deg,#1565c0,#4fc3f7);color:#fff}
+.t10.lb .r-col-main{background:#fff;color:#0d2545}
+.t10.lb .r-col-side{background:#e8f4fd;color:#0d2545}
+.t10 .r-sec-title{color:#1565c0;border-bottom:2px solid #4fc3f7}
+.t10 .r-skill-bar{background:linear-gradient(90deg,#1565c0,#4fc3f7)}
+.t10 .r-tag{background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9}
+.t10.lb .r-id .r-title{color:#e3f2fd}
+
+/* ---- T11: 紫霞渐变 (classic) ---- */
+.t11.lc .r-header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none}
+.t11.lc .r-body{background:#fff}
+.t11 .r-sec-title{color:#764ba2;border-bottom:2px solid #764ba2}
+.t11 .r-skill-bar{background:linear-gradient(90deg,#667eea,#764ba2)}
+.t11 .r-tag{background:#f3e8ff;color:#6d28d9;border:1px solid #d8b4fe}
+.t11.lc .r-title{color:#ddd6fe}
+.t11.lc .r-contacts{color:#e8e0ff}
+
+/* ---- T12: 深海蓝调 (classic) ---- */
+.t12.lc .r-header{background:#1c2237;color:#fff;border-color:#c9a84c}
+.t12.lc .r-body{background:#fff}
+.t12 .r-sec-title{color:#c9a84c;border-bottom:2px solid #c9a84c}
+.t12 .r-skill-bar{background:linear-gradient(90deg,#c9a84c,#f4d160)}
+.t12 .r-tag{background:#fffbe8;color:#8b6914;border:1px solid #ffd700}
+.t12.lc .r-title{color:#c9a84c}
+.t12.lc .r-contacts{color:#ccc}
+
+/* ---- T13: 暖橙活力 (classic) ---- */
+.t13.lc .r-header{background:#fff8f0;color:#1a0a00;border-color:#f59e0b}
+.t13.lc .r-body{background:#fff}
+.t13 .r-sec-title{color:#d97706;border-bottom:2px solid #f59e0b}
+.t13 .r-skill-bar{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.t13 .r-tag{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.t13.lc .r-name{color:#b45309}
+
+/* ---- T14: 学术严谨 (classic) ---- */
+.t14.lc{font-family:Georgia,serif!important}
+.t14.lc .r-header{background:#fff;color:#000;border-color:#000;border-bottom:2px solid #000}
+.t14.lc .r-body{background:#fff}
+.t14 .r-sec-title{color:#000;border-bottom:1px solid #000;font-family:Georgia,serif}
+.t14 .r-skill-bar{background:#333}
+.t14 .r-tag{background:#f0f0f0;color:#333;border:1px solid #999}
+.t14.lc .r-title{color:#555;font-style:italic}
+.t14.lc .r-name{font-family:'Times New Roman',serif}
+
+/* ---- T15: 赛博绿 (classic) ---- */
+.t15.lc{font-family:'Courier New',monospace!important}
+.t15.lc .r-header{background:#0d1117;color:#3fb950;border-color:#30363d}
+.t15.lc .r-body{background:#0d1117;color:#b3f7c5}
+.t15 .r-sec-title{color:#3fb950;border-bottom:1px solid #21262d;font-family:'Courier New',monospace}
+.t15 .r-skill-bar{background:linear-gradient(90deg,#3fb950,#56d364)}
+.t15 .r-tag{background:#161b22;color:#3fb950;border:1px solid #30363d}
+.t15 .r-entry-title{color:#e3b341}
+.t15 .r-entry-date{color:#888}
+
+/* ---- T16: 彩色创意 (card) ---- */
+.t16.ld .r-top{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff}
+.t16.ld .r-cards{background:#fff}
+.t16.ld .r-card:nth-child(1) .r-sec-title{color:#f5576c;border-bottom:2px solid #f5576c}
+.t16.ld .r-card:nth-child(2) .r-sec-title{color:#4facfe;border-bottom:2px solid #4facfe}
+.t16.ld .r-card:nth-child(3) .r-sec-title{color:#43e97b;border-bottom:2px solid #43e97b}
+.t16.ld .r-card:nth-child(4) .r-sec-title{color:#fa7340;border-bottom:2px solid #fa7340}
+.t16.ld .r-card:nth-child(5) .r-sec-title{color:#a78bfa;border-bottom:2px solid #a78bfa}
+.t16.ld .r-card:nth-child(6) .r-sec-title{color:#fbbf24;border-bottom:2px solid #fbbf24}
+.t16 .r-skill-bar{background:linear-gradient(90deg,#f093fb,#4facfe)}
+.t16 .r-tag{background:#f3e8ff;color:#7c3aed;border:1px solid #ddd6fe}
+.t16.ld .r-id .r-title{color:#ffe4f3}
+
+/* ---- T17: 极地冰蓝 (card) ---- */
+.t17.ld .r-top{background:linear-gradient(135deg,#4361ee,#3a0ca3);color:#fff}
+.t17.ld .r-cards{background:#f0f4ff}
+.t17.ld .r-card{background:#fff;border-color:#e0e7ff;border-radius:0}
+.t17 .r-sec-title{color:#4361ee;border-bottom:2px solid #818cf8}
+.t17 .r-skill-bar{background:linear-gradient(90deg,#4361ee,#818cf8)}
+.t17 .r-tag{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
+.t17.ld .r-id .r-title{color:#c7d2fe}
+
+/* ---- T18: 黑金尊贵 (card) ---- */
+.t18.ld .r-top{background:#111;color:#ffd700}
+.t18.ld .r-cards{background:#1a1a1a}
+.t18.ld .r-card{background:#222;border-color:#333;color:#e0d5a0}
+.t18 .r-sec-title{color:#ffd700;border-bottom:1px solid #444}
+.t18 .r-skill-bar{background:linear-gradient(90deg,#b8860b,#ffd700)}
+.t18 .r-tag{background:#333;color:#ffd700;border:1px solid #555}
+.t18 .r-entry-title{color:#ffd700}
+.t18 .r-entry-date{color:#999}
+.t18.ld .r-id .r-title{color:#c9a84c}
+
+/* ---- T19: 珊瑚活力 (card) ---- */
+.t19.ld .r-top{background:linear-gradient(135deg,#ff6b6b,#feca57);color:#fff}
+.t19.ld .r-cards{background:#fff}
+.t19 .r-sec-title{color:#ff6b6b;border-bottom:2px solid #feca57}
+.t19 .r-skill-bar{background:linear-gradient(90deg,#ff6b6b,#feca57)}
+.t19 .r-tag{background:#fff5e6;color:#d4500a;border:1px solid #ffd59e}
+.t19.ld .r-id .r-title{color:#fff5e6}
+
+/* ---- T20: 薰衣草紫 (card) ---- */
+.t20.ld .r-top{background:linear-gradient(135deg,#a78bfa,#ec4899);color:#fff}
+.t20.ld .r-cards{background:#faf5ff}
+.t20.ld .r-card{background:#fff;border-color:#e9d5ff}
+.t20 .r-sec-title{color:#7c3aed;border-bottom:2px solid #ddd6fe}
+.t20 .r-skill-bar{background:linear-gradient(90deg,#a78bfa,#ec4899)}
+.t20 .r-tag{background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe}
+.t20.ld .r-id .r-title{color:#f3e8ff}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">✨ 简历制作器</div>
+  <div class="topbar-actions">
+    <span class="saved-badge" id="saved-badge">✅ 已保存</span>
+    <button class="btn-sm btn-outline-sm" onclick="clearData()">🗑 清空</button>
+    <button class="btn-sm btn-outline-sm" onclick="exportJSON()">📤 导出数据</button>
+    <button class="btn-sm btn-outline-sm" onclick="importJSON()">📥 导入数据</button>
+    <button class="btn-sm btn-green-sm" onclick="printResume()">🖨 打印/导出 PDF</button>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div id="layout">
+
+  <!-- LEFT: FORM PANEL -->
+  <div id="form-panel">
+
+    <!-- Template Gallery -->
+    <div id="tpl-gallery">
+      <h3>选择模板 <span id="tpl-cur-name" style="color:var(--primary);font-weight:700;text-transform:none;letter-spacing:0"></span></h3>
+      <div class="tpl-grid" id="tpl-grid"></div>
+    </div>
+
+    <!-- Form Tabs -->
+    <div class="form-tabs" id="form-tabs">
+      <div class="form-tab active" data-tab="basic">基本信息</div>
+      <div class="form-tab" data-tab="summary">个人简介</div>
+      <div class="form-tab" data-tab="experience">工作经历</div>
+      <div class="form-tab" data-tab="education">教育背景</div>
+      <div class="form-tab" data-tab="skills">技能特长</div>
+      <div class="form-tab" data-tab="projects">项目经历</div>
+      <div class="form-tab" data-tab="certs">证书荣誉</div>
+    </div>
+
+    <!-- Basic Info -->
+    <div class="form-section active" id="tab-basic">
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">姓名 *</label><input class="field-input" id="f-name" placeholder="张明远"/></div>
+        <div class="field-group"><label class="field-label">求职意向 *</label><input class="field-input" id="f-title" placeholder="全栈开发工程师"/></div>
+      </div>
+      <div class="field-group"><label class="field-label">头像链接（可选，留空用默认头像）</label><input class="field-input" id="f-photo" placeholder="https://example.com/photo.jpg"/></div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">📱 电话</label><input class="field-input" id="f-phone" placeholder="138 0000 0000"/></div>
+        <div class="field-group"><label class="field-label">📧 邮箱</label><input class="field-input" id="f-email" placeholder="hello@example.com"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">📍 所在城市</label><input class="field-input" id="f-city" placeholder="北京"/></div>
+        <div class="field-group"><label class="field-label">🌐 个人网站</label><input class="field-input" id="f-website" placeholder="mysite.com"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">💻 GitHub</label><input class="field-input" id="f-github" placeholder="github.com/username"/></div>
+        <div class="field-group"><label class="field-label">💼 LinkedIn</label><input class="field-input" id="f-linkedin" placeholder="linkedin.com/in/name"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">🎂 出生年份</label><input class="field-input" id="f-birth" placeholder="1998"/></div>
+        <div class="field-group"><label class="field-label">👤 求职状态</label>
+          <select class="field-select" id="f-status">
+            <option value="在职">在职-考虑机会</option>
+            <option value="离职">离职-随时到岗</option>
+            <option value="应届">应届生</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="form-section" id="tab-summary">
+      <div class="field-group">
+        <label class="field-label">个人简介 / 自我评价</label>
+        <textarea class="field-textarea" id="f-summary" rows="7" placeholder="简洁有力地介绍自己的核心优势、工作年限、专业方向及求职目标…"></textarea>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="form-section" id="tab-experience">
+      <div class="dyn-list" id="exp-list"></div>
+      <button class="add-btn" onclick="addExp()">＋ 添加工作经历</button>
+    </div>
+
+    <!-- Education -->
+    <div class="form-section" id="tab-education">
+      <div class="dyn-list" id="edu-list"></div>
+      <button class="add-btn" onclick="addEdu()">＋ 添加教育背景</button>
+    </div>
+
+    <!-- Skills -->
+    <div class="form-section" id="tab-skills">
+      <div class="dyn-list" id="skill-list"></div>
+      <button class="add-btn" onclick="addSkillCat()">＋ 添加技能分类</button>
+    </div>
+
+    <!-- Projects -->
+    <div class="form-section" id="tab-projects">
+      <div class="dyn-list" id="proj-list"></div>
+      <button class="add-btn" onclick="addProj()">＋ 添加项目经历</button>
+    </div>
+
+    <!-- Certs -->
+    <div class="form-section" id="tab-certs">
+      <div class="dyn-list" id="cert-list"></div>
+      <button class="add-btn" onclick="addCert()">＋ 添加证书 / 荣誉</button>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- RIGHT: PREVIEW PANEL -->
+  <div id="preview-panel">
+    <div id="preview-wrap">
+      <div id="resume-preview"></div>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<!-- MODAL: Confirm Clear -->
+<div class="modal-overlay" id="modal-clear">
+  <div class="modal-box">
+    <h3>🗑 确认清空</h3>
+    <p>这将清除所有已填写的简历内容，操作不可撤销。是否继续？</p>
+    <div class="modal-actions">
+      <button class="btn-sm btn-outline-sm" onclick="closeModal('modal-clear')">取消</button>
+      <button class="btn-sm btn-red-sm" onclick="confirmClear()">确认清空</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden file input for import -->
+<input type="file" id="import-input" accept=".json" style="display:none" onchange="handleImport(event)"/>
+
+<script>
+/* ===================================================================
+   TEMPLATE DEFINITIONS (20 templates)
+=================================================================== */
+const TEMPLATES = [
+  {id:1, name:'深空极简', layout:'la', theme:'t1', colors:['#1a1a2e','#6c63ff','#0f0f1a']},
+  {id:2, name:'商务精英', layout:'la', theme:'t2', colors:['#1e3a5f','#2563eb','#fff']},
+  {id:3, name:'活力橙意', layout:'la', theme:'t3', colors:['#ff6b35','#ffb347','#fff']},
+  {id:4, name:'自然绿意', layout:'la', theme:'t4', colors:['#2d6a4f','#52b788','#fff']},
+  {id:5, name:'玫瑰优雅', layout:'la', theme:'t5', colors:['#c9184a','#ff758f','#fff']},
+  {id:6, name:'午夜金典', layout:'lb', theme:'t6', colors:['#0d1b2a','#ffd700','#fff']},
+  {id:7, name:'极简留白', layout:'lb', theme:'t7', colors:['#f5f5f0','#333','#fff']},
+  {id:8, name:'赛博霓虹', layout:'lb', theme:'t8', colors:['#0a0a0f','#00ffcc','#0f0f1a']},
+  {id:9, name:'复古羊皮', layout:'lb', theme:'t9', colors:['#5c3a1e','#8b4513','#fdf8f0']},
+  {id:10,name:'天空蔚蓝', layout:'lb', theme:'t10',colors:['#1565c0','#4fc3f7','#fff']},
+  {id:11,name:'紫霞渐变', layout:'lc', theme:'t11',colors:['#667eea','#764ba2','#fff']},
+  {id:12,name:'深海奢华', layout:'lc', theme:'t12',colors:['#1c2237','#c9a84c','#fff']},
+  {id:13,name:'暖橙活力', layout:'lc', theme:'t13',colors:['#f59e0b','#d97706','#fff']},
+  {id:14,name:'学术严谨', layout:'lc', theme:'t14',colors:['#fff','#000','#f0f0f0']},
+  {id:15,name:'赛博终端', layout:'lc', theme:'t15',colors:['#0d1117','#3fb950','#161b22']},
+  {id:16,name:'彩色创意', layout:'ld', theme:'t16',colors:['#f093fb','#f5576c','#fff']},
+  {id:17,name:'极地冰蓝', layout:'ld', theme:'t17',colors:['#4361ee','#3a0ca3','#f0f4ff']},
+  {id:18,name:'黑金尊贵', layout:'ld', theme:'t18',colors:['#111','#ffd700','#1a1a1a']},
+  {id:19,name:'珊瑚活力', layout:'ld', theme:'t19',colors:['#ff6b6b','#feca57','#fff']},
+  {id:20,name:'薰衣草紫', layout:'ld', theme:'t20',colors:['#a78bfa','#ec4899','#faf5ff']},
+];
+
+/* ===================================================================
+   STATE
+=================================================================== */
+let state = {
+  tpl: 1,
+  name:'', title:'', photo:'', phone:'', email:'',
+  city:'', website:'', github:'', linkedin:'', birth:'', status:'在职',
+  summary:'',
+  experience:[], education:[], skills:[], projects:[], certs:[]
+};
+
+/* ===================================================================
+   INIT
+=================================================================== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildTemplateGallery();
+  buildFormTabs();
+  loadFromStorage();
+  renderGalleryThumbs();
+  bindFormInputs();
+  updatePreview();
+  initPreviewScale();
+});
+
+window.addEventListener('resize', initPreviewScale);
+
+/* ===================================================================
+   TEMPLATE GALLERY
+=================================================================== */
+function buildTemplateGallery(){
+  const grid = document.getElementById('tpl-grid');
+  TEMPLATES.forEach(t=>{
+    const div = document.createElement('div');
+    div.className = 'tpl-thumb' + (t.id===state.tpl?' active':'');
+    div.dataset.id = t.id;
+    div.innerHTML = `
+      <div class="tpl-thumb-inner" style="${thumbStyle(t)}"></div>
+      <div class="tpl-name">${t.name}</div>
+    `;
+    div.onclick = ()=> selectTemplate(t.id);
+    grid.appendChild(div);
+  });
+  updateTplName();
+}
+
+function thumbStyle(t){
+  const [c1,c2,c3] = t.colors;
+  return `background:${c3};position:relative;overflow:hidden;` +
+    `background:linear-gradient(160deg,${c1} 40%,${c2} 100%)`;
+}
+
+function renderGalleryThumbs(){
+  // already built statically - just update active
+}
+
+function selectTemplate(id){
+  state.tpl = id;
+  document.querySelectorAll('.tpl-thumb').forEach(el=>{
+    el.classList.toggle('active', +el.dataset.id===id);
+  });
+  updateTplName();
+  updatePreview();
+  saveToStorage();
+}
+
+function updateTplName(){
+  const t = TEMPLATES.find(t=>t.id===state.tpl);
+  document.getElementById('tpl-cur-name').textContent = t ? `— ${t.name}` : '';
+}
+
+/* ===================================================================
+   FORM TABS
+=================================================================== */
+function buildFormTabs(){
+  document.querySelectorAll('.form-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.form-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.form-section').forEach(s=>s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+/* ===================================================================
+   BIND FORM INPUTS
+=================================================================== */
+function bindFormInputs(){
+  const fields = ['name','title','photo','phone','email','city','website','github','linkedin','birth','status','summary'];
+  fields.forEach(k=>{
+    const el = document.getElementById('f-'+k);
+    if(el){
+      el.addEventListener('input', ()=>{ state[k]=el.value; scheduleUpdate(); });
+    }
+  });
+}
+
+let updateTimer = null;
+function scheduleUpdate(){
+  clearTimeout(updateTimer);
+  updateTimer = setTimeout(()=>{ updatePreview(); saveToStorage(); }, 150);
+}
+
+/* ===================================================================
+   DYNAMIC LISTS — EXPERIENCE
+=================================================================== */
+function addExp(data={}){
+  const id = Date.now();
+  const item = {
+    id, company:data.company||'', role:data.role||'',
+    period:data.period||'', location:data.location||'',
+    desc:data.desc||''
+  };
+  state.experience.push(item);
+  renderExpList();
+  scheduleUpdate();
+}
+function delExp(id){
+  state.experience = state.experience.filter(i=>i.id!==id);
+  renderExpList(); scheduleUpdate();
+}
+function renderExpList(){
+  const list = document.getElementById('exp-list');
+  list.innerHTML='';
+  state.experience.forEach((item,idx)=>{
+    const div = document.createElement('div');
+    div.className='dyn-item';
+    div.innerHTML=`
+      <div class="dyn-item-header" onclick="this.parentElement.classList.toggle('dyn-collapsed')">
+        <span class="dyn-item-title">📌 ${item.company||'新工作经历'} ${item.role?'· '+item.role:''}</span>
+        <div class="dyn-item-actions">
+          ${idx>0?`<button class="dyn-btn dyn-btn-up" onclick="event.stopPropagation();moveItem('experience',${idx},-1)">↑</button>`:''}
+          ${idx<state.experience.length-1?`<button class="dyn-btn dyn-btn-dn" onclick="event.stopPropagation();moveItem('experience',${idx},1)">↓</button>`:''}
+          <button class="dyn-btn dyn-btn-del" onclick="event.stopPropagation();delExp(${item.id})">✕</button>
+        </div>
+      </div>
+      <div class="dyn-item-body">
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">公司名称</label>
+            <input class="field-input" value="${esc(item.company)}" placeholder="字节跳动" oninput="updateItem('experience',${item.id},'company',this.value)"/></div>
+          <div class="field-group"><label class="field-label">职位</label>
+            <input class="field-input" value="${esc(item.role)}" placeholder="高级前端工程师" oninput="updateItem('experience',${item.id},'role',this.value)"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">在职时间</label>
+            <input class="field-input" value="${esc(item.period)}" placeholder="2023.07 — 至今" oninput="updateItem('experience',${item.id},'period',this.value)"/></div>
+          <div class="field-group"><label class="field-label">城市</label>
+            <input class="field-input" value="${esc(item.location)}" placeholder="北京" oninput="updateItem('experience',${item.id},'location',this.value)"/></div>
+        </div>
+        <div class="field-group"><label class="field-label">工作描述（每行一条，以 - 开头）</label>
+          <textarea class="field-textarea" rows="4" placeholder="- 负责核心模块开发&#10;- 性能优化，提升30%" oninput="updateItem('experience',${item.id},'desc',this.value)">${esc(item.desc)}</textarea></div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+/* ===================================================================
+   DYNAMIC LISTS — EDUCATION
+=================================================================== */
+function addEdu(data={}){
+  const id = Date.now();
+  state.education.push({id,school:data.school||'',degree:data.degree||'本科',major:data.major||'',period:data.period||'',gpa:data.gpa||'',desc:data.desc||''});
+  renderEduList(); scheduleUpdate();
+}
+function delEdu(id){ state.education=state.education.filter(i=>i.id!==id); renderEduList(); scheduleUpdate(); }
+function renderEduList(){
+  const list=document.getElementById('edu-list');
+  list.innerHTML='';
+  state.education.forEach((item,idx)=>{
+    const div=document.createElement('div');
+    div.className='dyn-item';
+    div.innerHTML=`
+      <div class="dyn-item-header" onclick="this.parentElement.classList.toggle('dyn-collapsed')">
+        <span class="dyn-item-title">🎓 ${item.school||'新学校'}</span>
+        <div class="dyn-item-actions">
+          ${idx>0?`<button class="dyn-btn dyn-btn-up" onclick="event.stopPropagation();moveItem('education',${idx},-1)">↑</button>`:''}
+          ${idx<state.education.length-1?`<button class="dyn-btn dyn-btn-dn" onclick="event.stopPropagation();moveItem('education',${idx},1)">↓</button>`:''}
+          <button class="dyn-btn dyn-btn-del" onclick="event.stopPropagation();delEdu(${item.id})">✕</button>
+        </div>
+      </div>
+      <div class="dyn-item-body">
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">学校名称</label>
+            <input class="field-input" value="${esc(item.school)}" placeholder="北京航空航天大学" oninput="updateItem('education',${item.id},'school',this.value)"/></div>
+          <div class="field-group"><label class="field-label">学历</label>
+            <select class="field-select" onchange="updateItem('education',${item.id},'degree',this.value)">
+              ${['博士','硕士','本科','大专','高中'].map(d=>`<option ${item.degree===d?'selected':''}>${d}</option>`).join('')}
+            </select></div>
+        </div>
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">专业</label>
+            <input class="field-input" value="${esc(item.major)}" placeholder="计算机科学与技术" oninput="updateItem('education',${item.id},'major',this.value)"/></div>
+          <div class="field-group"><label class="field-label">时间</label>
+            <input class="field-input" value="${esc(item.period)}" placeholder="2016 — 2020" oninput="updateItem('education',${item.id},'period',this.value)"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">GPA / 排名</label>
+            <input class="field-input" value="${esc(item.gpa)}" placeholder="3.8/4.0 (前5%)" oninput="updateItem('education',${item.id},'gpa',this.value)"/></div>
+          <div class="field-group"></div>
+        </div>
+        <div class="field-group"><label class="field-label">补充说明</label>
+          <textarea class="field-textarea" rows="2" placeholder="奖学金、荣誉等…" oninput="updateItem('education',${item.id},'desc',this.value)">${esc(item.desc)}</textarea></div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+/* ===================================================================
+   DYNAMIC LISTS — SKILLS
+=================================================================== */
+function addSkillCat(data={}){
+  const id=Date.now();
+  state.skills.push({id,category:data.category||'',items:data.items||[]});
+  renderSkillList(); scheduleUpdate();
+}
+function delSkillCat(id){ state.skills=state.skills.filter(i=>i.id!==id); renderSkillList(); scheduleUpdate(); }
+function addSkillItem(catId){
+  const cat=state.skills.find(c=>c.id===catId);
+  if(cat) cat.items.push({name:'',level:4});
+  renderSkillList(); scheduleUpdate();
+}
+function delSkillItem(catId,idx){
+  const cat=state.skills.find(c=>c.id===catId);
+  if(cat) cat.items.splice(idx,1);
+  renderSkillList(); scheduleUpdate();
+}
+function renderSkillList(){
+  const list=document.getElementById('skill-list');
+  list.innerHTML='';
+  state.skills.forEach((cat,ci)=>{
+    const div=document.createElement('div');
+    div.className='dyn-item';
+    div.innerHTML=`
+      <div class="dyn-item-header" onclick="this.parentElement.classList.toggle('dyn-collapsed')">
+        <span class="dyn-item-title">🔧 ${cat.category||'新技能分类'}</span>
+        <div class="dyn-item-actions">
+          <button class="dyn-btn dyn-btn-del" onclick="event.stopPropagation();delSkillCat(${cat.id})">✕</button>
+        </div>
+      </div>
+      <div class="dyn-item-body">
+        <div class="field-group"><label class="field-label">分类名称</label>
+          <input class="field-input" value="${esc(cat.category)}" placeholder="前端开发 / 后端技术 / 工具…" oninput="updateSkillCat(${cat.id},'category',this.value)"/></div>
+        <div class="field-label" style="margin-bottom:6px">技能项（点击圆点设置熟练度）</div>
+        ${cat.items.map((sk,si)=>`
+          <div class="skill-level-row">
+            <input class="field-input" value="${esc(sk.name)}" placeholder="技能名称" oninput="updateSkillItem(${cat.id},${si},'name',this.value)" style="width:120px;flex:1"/>
+            <div class="skill-dots">
+              ${[1,2,3,4,5].map(n=>`<div class="skill-dot${sk.level>=n?' filled':''}" onclick="updateSkillItem(${cat.id},${si},'level',${n});renderSkillList()"></div>`).join('')}
+            </div>
+            <button class="dyn-btn dyn-btn-del" onclick="delSkillItem(${cat.id},${si})">✕</button>
+          </div>`).join('')}
+        <button class="add-btn" style="margin-top:6px" onclick="addSkillItem(${cat.id})">＋ 添加技能</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+/* ===================================================================
+   DYNAMIC LISTS — PROJECTS
+=================================================================== */
+function addProj(data={}){
+  const id=Date.now();
+  state.projects.push({id,name:data.name||'',role:data.role||'',period:data.period||'',tech:data.tech||'',link:data.link||'',desc:data.desc||''});
+  renderProjList(); scheduleUpdate();
+}
+function delProj(id){ state.projects=state.projects.filter(i=>i.id!==id); renderProjList(); scheduleUpdate(); }
+function renderProjList(){
+  const list=document.getElementById('proj-list');
+  list.innerHTML='';
+  state.projects.forEach((item,idx)=>{
+    const div=document.createElement('div');
+    div.className='dyn-item';
+    div.innerHTML=`
+      <div class="dyn-item-header" onclick="this.parentElement.classList.toggle('dyn-collapsed')">
+        <span class="dyn-item-title">🚀 ${item.name||'新项目'}</span>
+        <div class="dyn-item-actions">
+          ${idx>0?`<button class="dyn-btn dyn-btn-up" onclick="event.stopPropagation();moveItem('projects',${idx},-1)">↑</button>`:''}
+          ${idx<state.projects.length-1?`<button class="dyn-btn dyn-btn-dn" onclick="event.stopPropagation();moveItem('projects',${idx},1)">↓</button>`:''}
+          <button class="dyn-btn dyn-btn-del" onclick="event.stopPropagation();delProj(${item.id})">✕</button>
+        </div>
+      </div>
+      <div class="dyn-item-body">
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">项目名称</label>
+            <input class="field-input" value="${esc(item.name)}" placeholder="智慧零售平台" oninput="updateItem('projects',${item.id},'name',this.value)"/></div>
+          <div class="field-group"><label class="field-label">担任角色</label>
+            <input class="field-input" value="${esc(item.role)}" placeholder="负责人 / 前端主程" oninput="updateItem('projects',${item.id},'role',this.value)"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field-group"><label class="field-label">时间</label>
+            <input class="field-input" value="${esc(item.period)}" placeholder="2023.01 — 2023.08" oninput="updateItem('projects',${item.id},'period',this.value)"/></div>
+          <div class="field-group"><label class="field-label">项目链接</label>
+            <input class="field-input" value="${esc(item.link)}" placeholder="github.com/..." oninput="updateItem('projects',${item.id},'link',this.value)"/></div>
+        </div>
+        <div class="field-group"><label class="field-label">技术栈（逗号分隔）</label>
+          <input class="field-input" value="${esc(item.tech)}" placeholder="Vue 3, Node.js, MySQL" oninput="updateItem('projects',${item.id},'tech',this.value)"/></div>
+        <div class="field-group"><label class="field-label">项目描述</label>
+          <textarea class="field-textarea" rows="4" placeholder="- 实现了…&#10;- 解决了…&#10;- 成果：性能提升40%" oninput="updateItem('projects',${item.id},'desc',this.value)">${esc(item.desc)}</textarea></div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+/* ===================================================================
+   DYNAMIC LISTS — CERTS
+=================================================================== */
+function addCert(data={}){
+  const id=Date.now();
+  state.certs.push({id,name:data.name||'',issuer:data.issuer||'',date:data.date||''});
+  renderCertList(); scheduleUpdate();
+}
+function delCert(id){ state.certs=state.certs.filter(i=>i.id!==id); renderCertList(); scheduleUpdate(); }
+function renderCertList(){
+  const list=document.getElementById('cert-list');
+  list.innerHTML='';
+  state.certs.forEach(item=>{
+    const div=document.createElement('div');
+    div.className='dyn-item';
+    div.innerHTML=`
+      <div class="dyn-item-header" onclick="this.parentElement.classList.toggle('dyn-collapsed')">
+        <span class="dyn-item-title">🏅 ${item.name||'新证书'}</span>
+        <div class="dyn-item-actions">
+          <button class="dyn-btn dyn-btn-del" onclick="event.stopPropagation();delCert(${item.id})">✕</button>
+        </div>
+      </div>
+      <div class="dyn-item-body">
+        <div class="field-row-3">
+          <div class="field-group"><label class="field-label">证书/荣誉名称</label>
+            <input class="field-input" value="${esc(item.name)}" placeholder="AWS 认证开发者" oninput="updateItem('certs',${item.id},'name',this.value)"/></div>
+          <div class="field-group"><label class="field-label">颁发机构</label>
+            <input class="field-input" value="${esc(item.issuer)}" placeholder="Amazon" oninput="updateItem('certs',${item.id},'issuer',this.value)"/></div>
+          <div class="field-group"><label class="field-label">时间</label>
+            <input class="field-input" value="${esc(item.date)}" placeholder="2023.06" oninput="updateItem('certs',${item.id},'date',this.value)"/></div>
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+/* ===================================================================
+   HELPERS
+=================================================================== */
+function updateItem(arr,id,key,val){
+  const item=state[arr].find(i=>i.id===id);
+  if(item){ item[key]=val; scheduleUpdate(); }
+}
+function updateSkillCat(id,key,val){
+  const cat=state.skills.find(c=>c.id===id);
+  if(cat){ cat[key]=val; scheduleUpdate(); }
+}
+function updateSkillItem(catId,idx,key,val){
+  const cat=state.skills.find(c=>c.id===catId);
+  if(cat&&cat.items[idx]){ cat.items[idx][key]=val; scheduleUpdate(); }
+}
+function moveItem(arr,idx,dir){
+  const a=state[arr]; const ni=idx+dir;
+  if(ni<0||ni>=a.length) return;
+  [a[idx],a[ni]]=[a[ni],a[idx]];
+  if(arr==='experience') renderExpList();
+  if(arr==='projects') renderProjList();
+  scheduleUpdate();
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHTML(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ===================================================================
+   RENDER RESUME PREVIEW
+=================================================================== */
+function updatePreview(){
+  const tpl = TEMPLATES.find(t=>t.id===state.tpl) || TEMPLATES[0];
+  let html = '';
+  if(tpl.layout==='la') html = renderSidebar(tpl);
+  else if(tpl.layout==='lb') html = renderBanner(tpl);
+  else if(tpl.layout==='lc') html = renderClassic(tpl);
+  else if(tpl.layout==='ld') html = renderCard(tpl);
+  document.getElementById('resume-preview').innerHTML = html;
+}
+
+function photoHTML(cls=''){
+  const p = state.photo;
+  return p
+    ? `<div class="r-photo ${cls}"><img src="${esc(p)}" alt="photo"/></div>`
+    : `<div class="r-photo ${cls}">🧑‍💻</div>`;
+}
+
+function contactItems(){
+  const items = [];
+  if(state.phone) items.push(['📱',escHTML(state.phone)]);
+  if(state.email) items.push(['📧',escHTML(state.email)]);
+  if(state.city)  items.push(['📍',escHTML(state.city)]);
+  if(state.website) items.push(['🌐',escHTML(state.website)]);
+  if(state.github) items.push(['💻',escHTML(state.github)]);
+  if(state.linkedin) items.push(['💼',escHTML(state.linkedin)]);
+  if(state.birth) items.push(['🎂',escHTML(state.birth)+'年']);
+  if(state.status) items.push(['💡',escHTML(state.status)]);
+  return items;
+}
+
+function skillBars(){
+  return state.skills.map(cat=>`
+    <div style="margin-bottom:12px">
+      <div class="r-sec-title">${escHTML(cat.category)}</div>
+      ${cat.items.map(sk=>`
+        <div class="r-skill-bar-wrap">
+          <div class="r-skill-bar-label">
+            <span>${escHTML(sk.name)}</span>
+            <span>${['','入门','初级','中级','熟练','精通'][sk.level]||''}</span>
+          </div>
+          <div class="r-skill-bar-bg"><div class="r-skill-bar" style="width:${sk.level*20}%"></div></div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function skillTags(){
+  return state.skills.map(cat=>`
+    <div style="margin-bottom:10px">
+      <div class="r-sec-title">${escHTML(cat.category)}</div>
+      <div class="r-tags">${cat.items.map(sk=>`<span class="r-tag">${escHTML(sk.name)}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+function expSection(){
+  if(!state.experience.length) return '';
+  return `<div style="margin-bottom:18px">
+    <div class="r-sec-title">工作经历</div>
+    ${state.experience.map(e=>`
+      <div class="r-entry">
+        <div class="r-entry-header">
+          <span class="r-entry-title">${escHTML(e.role)}</span>
+          <span class="r-entry-date">${escHTML(e.period)}</span>
+        </div>
+        <div class="r-entry-sub">${escHTML(e.company)}${e.location?' · '+escHTML(e.location):''}</div>
+        ${e.desc?`<div class="r-entry-desc"><ul>${e.desc.split('\n').filter(l=>l.trim()).map(l=>`<li>${escHTML(l.replace(/^[-·•]\s*/,''))}</li>`).join('')}</ul></div>`:''}
+      </div>`).join('')}
+  </div>`;
+}
+
+function eduSection(){
+  if(!state.education.length) return '';
+  return `<div style="margin-bottom:18px">
+    <div class="r-sec-title">教育背景</div>
+    ${state.education.map(e=>`
+      <div class="r-entry">
+        <div class="r-entry-header">
+          <span class="r-entry-title">${escHTML(e.school)}</span>
+          <span class="r-entry-date">${escHTML(e.period)}</span>
+        </div>
+        <div class="r-entry-sub">${escHTML(e.degree)} · ${escHTML(e.major)}${e.gpa?' · '+escHTML(e.gpa):''}</div>
+        ${e.desc?`<div class="r-entry-desc">${escHTML(e.desc)}</div>`:''}
+      </div>`).join('')}
+  </div>`;
+}
+
+function projSection(){
+  if(!state.projects.length) return '';
+  return `<div style="margin-bottom:18px">
+    <div class="r-sec-title">项目经历</div>
+    ${state.projects.map(p=>`
+      <div class="r-entry">
+        <div class="r-entry-header">
+          <span class="r-entry-title">${escHTML(p.name)}${p.role?' <span style="font-weight:normal;opacity:.7">· '+escHTML(p.role)+'</span>':''}</span>
+          <span class="r-entry-date">${escHTML(p.period)}</span>
+        </div>
+        ${p.tech?`<div class="r-tags" style="margin:4px 0">${p.tech.split(/[,，]/).map(t=>`<span class="r-tag">${escHTML(t.trim())}</span>`).join('')}</div>`:''}
+        ${p.desc?`<div class="r-entry-desc"><ul>${p.desc.split('\n').filter(l=>l.trim()).map(l=>`<li>${escHTML(l.replace(/^[-·•]\s*/,''))}</li>`).join('')}</ul></div>`:''}
+        ${p.link?`<div style="font-size:.72rem;margin-top:3px;opacity:.6">🔗 ${escHTML(p.link)}</div>`:''}
+      </div>`).join('')}
+  </div>`;
+}
+
+function certsSection(){
+  if(!state.certs.length) return '';
+  return `<div style="margin-bottom:18px">
+    <div class="r-sec-title">证书 & 荣誉</div>
+    ${state.certs.map(c=>`
+      <div class="r-entry">
+        <div class="r-entry-header">
+          <span class="r-entry-title">🏅 ${escHTML(c.name)}</span>
+          <span class="r-entry-date">${escHTML(c.date)}</span>
+        </div>
+        ${c.issuer?`<div class="r-entry-sub">${escHTML(c.issuer)}</div>`:''}
+      </div>`).join('')}
+  </div>`;
+}
+
+function summarySection(){
+  if(!state.summary) return '';
+  return `<div style="margin-bottom:18px">
+    <div class="r-sec-title">个人简介</div>
+    <div class="r-summary">${escHTML(state.summary)}</div>
+  </div>`;
+}
+
+/* ===== RENDER: SIDEBAR (la) ===== */
+function renderSidebar(tpl){
+  const ci = contactItems();
+  return `<div class="resume ${tpl.layout} ${tpl.theme}">
+    <aside class="r-sidebar">
+      ${photoHTML()}
+      <div class="r-name-wrap"><div class="r-name">${escHTML(state.name)||'你的姓名'}</div></div>
+      <div class="r-title">${escHTML(state.title)||'求职意向'}</div>
+      <div class="r-divider"></div>
+      <div>
+        <div class="r-sec-title">联系方式</div>
+        ${ci.map(([icon,val])=>`<div class="r-contact-item"><span>${icon}</span><span>${val}</span></div>`).join('')}
+      </div>
+      ${state.skills.length?`<div class="r-divider"></div><div>${skillBars()}</div>`:''}
+      ${state.certs.length?`<div class="r-divider"></div>${certsSection()}`:''}
+    </aside>
+    <main class="r-main">
+      ${summarySection()}
+      ${expSection()}
+      ${projSection()}
+      ${eduSection()}
+    </main>
+  </div>`;
+}
+
+/* ===== RENDER: BANNER (lb) ===== */
+function renderBanner(tpl){
+  const ci = contactItems();
+  return `<div class="resume ${tpl.layout} ${tpl.theme}">
+    <div class="r-banner">
+      ${photoHTML()}
+      <div class="r-id">
+        <div class="r-name">${escHTML(state.name)||'你的姓名'}</div>
+        <div class="r-title">${escHTML(state.title)||'求职意向'}</div>
+        <div class="r-contacts">${ci.map(([icon,val])=>`<span>${icon} ${val}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="r-body">
+      <div class="r-col-main">
+        ${summarySection()}
+        ${expSection()}
+        ${projSection()}
+      </div>
+      <div class="r-col-side">
+        ${eduSection()}
+        ${state.skills.length?`<div style="margin-bottom:18px">${skillTags()}</div>`:''}
+        ${certsSection()}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ===== RENDER: CLASSIC (lc) ===== */
+function renderClassic(tpl){
+  const ci = contactItems();
+  return `<div class="resume ${tpl.layout} ${tpl.theme}">
+    <div class="r-header">
+      <div class="r-name">${escHTML(state.name)||'你的姓名'}</div>
+      <div class="r-title">${escHTML(state.title)||'求职意向'}</div>
+      <div class="r-contacts">${ci.map(([icon,val])=>`<span>${icon} ${val}</span>`).join('')}</div>
+    </div>
+    <div class="r-body">
+      <div class="r-col-main">
+        ${summarySection()}
+        ${expSection()}
+        ${projSection()}
+      </div>
+      <div class="r-col-side">
+        ${eduSection()}
+        ${state.skills.length?`<div style="margin-bottom:18px">${skillBars()}</div>`:''}
+        ${certsSection()}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ===== RENDER: CARD (ld) ===== */
+function renderCard(tpl){
+  const ci = contactItems();
+  const sections = [];
+  if(state.summary) sections.push(`<div class="r-card"><div class="r-sec-title">个人简介</div><div class="r-summary">${escHTML(state.summary)}</div></div>`);
+  if(state.experience.length) sections.push(`<div class="r-card">${expSection()}</div>`);
+  if(state.projects.length) sections.push(`<div class="r-card">${projSection()}</div>`);
+  if(state.education.length) sections.push(`<div class="r-card">${eduSection()}</div>`);
+  if(state.skills.length) sections.push(`<div class="r-card">${skillTags()}</div>`);
+  if(state.certs.length) sections.push(`<div class="r-card">${certsSection()}</div>`);
+  return `<div class="resume ${tpl.layout} ${tpl.theme}">
+    <div class="r-top">
+      ${photoHTML()}
+      <div class="r-id">
+        <div class="r-name">${escHTML(state.name)||'你的姓名'}</div>
+        <div class="r-title">${escHTML(state.title)||'求职意向'}</div>
+        <div class="r-contacts">${ci.map(([icon,val])=>`<span>${icon} ${val}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="r-cards">${sections.join('')}</div>
+  </div>`;
+}
+
+/* ===================================================================
+   PREVIEW SCALING
+=================================================================== */
+function initPreviewScale(){
+  const panel = document.getElementById('preview-panel');
+  const wrap  = document.getElementById('preview-wrap');
+  const W = 794;
+  const panelW = panel.clientWidth - 40;
+  const scale = Math.min(1, panelW / W);
+  wrap.style.transform = `scale(${scale})`;
+  wrap.style.width = W + 'px';
+  wrap.style.marginBottom = `${(W * 1.415 * scale) - W * 1.415 + 40}px`;
+}
+
+/* ===================================================================
+   LOCALSTORAGE
+=================================================================== */
+const STORAGE_KEY = 'resume_builder_v2';
+
+function saveToStorage(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  showSaved();
+}
+
+let savedTimer = null;
+function showSaved(){
+  const b = document.getElementById('saved-badge');
+  b.classList.add('show');
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(()=>b.classList.remove('show'), 2000);
+}
+
+function loadFromStorage(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) { loadSampleData(); return; }
+  try{
+    const saved = JSON.parse(raw);
+    Object.assign(state, saved);
+  }catch(e){ loadSampleData(); return; }
+  applyStateToForm();
+}
+
+function applyStateToForm(){
+  const fields = ['name','title','photo','phone','email','city','website','github','linkedin','birth','status','summary'];
+  fields.forEach(k=>{
+    const el = document.getElementById('f-'+k);
+    if(el) el.value = state[k]||'';
+  });
+  renderExpList();
+  renderEduList();
+  renderSkillList();
+  renderProjList();
+  renderCertList();
+}
+
+function loadSampleData(){
+  state.name = '张明远';
+  state.title = '全栈开发工程师';
+  state.phone = '138 0000 0000';
+  state.email = 'hello@example.com';
+  state.city = '北京';
+  state.github = 'github.com/zmingyan';
+  state.status = '在职';
+  state.summary = '5年互联网全栈开发经验，熟悉 React/Vue 前端框架及 Node.js 后端开发，热爱用技术创造价值，具备良好的团队协作与项目推进能力，期待加入优秀团队共同成长。';
+  state.experience = [
+    {id:1, company:'字节跳动', role:'高级前端工程师', period:'2023.07 — 至今', location:'北京', desc:'- 主导广告投放平台前端架构重构，性能提升40%\n- 带领4人前端小组推进组件库建设，研发效率提升30%\n- 推动 TypeScript 全量迁移，线上故障率降低25%'},
+    {id:2, company:'美团', role:'前端开发工程师', period:'2021.08 — 2023.06', location:'北京', desc:'- 负责商家运营后台核心模块开发，支撑200w+商家\n- 设计低代码页面搭建引擎，减少重复开发60%'}
+  ];
+  state.education = [{id:3, school:'北京航空航天大学', degree:'本科', major:'计算机科学与技术', period:'2016 — 2020', gpa:'3.8/4.0', desc:'校级优秀毕业生，连续3年一等奖学金'}];
+  state.skills = [
+    {id:4, category:'前端开发', items:[{name:'HTML/CSS',level:5},{name:'JavaScript',level:5},{name:'React/Vue',level:4},{name:'TypeScript',level:4}]},
+    {id:5, category:'后端技术', items:[{name:'Node.js',level:4},{name:'Python',level:3},{name:'MySQL',level:4}]},
+  ];
+  state.projects = [{id:6,name:'智慧零售管理平台',role:'技术负责人',period:'2022.03 — 2022.10',tech:'Vue 3, Node.js, MySQL, ECharts',link:'github.com/example',desc:'- 为中小零售企业打造一体化SaaS管理平台\n- 覆盖库存、订单、报表等核心功能，支持多端适配\n- 上线后服务 500+ 企业客户'}];
+  state.certs = [{id:7,name:'AWS Certified Developer',issuer:'Amazon Web Services',date:'2023.06'}];
+  applyStateToForm();
+}
+
+/* ===================================================================
+   CLEAR / IMPORT / EXPORT
+=================================================================== */
+function clearData(){
+  document.getElementById('modal-clear').classList.add('open');
+}
+function confirmClear(){
+  localStorage.removeItem(STORAGE_KEY);
+  state = {tpl:state.tpl,name:'',title:'',photo:'',phone:'',email:'',city:'',website:'',github:'',linkedin:'',birth:'',status:'在职',summary:'',experience:[],education:[],skills:[],projects:[],certs:[]};
+  applyStateToForm();
+  updatePreview();
+  closeModal('modal-clear');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `resume_${state.name||'data'}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importJSON(){
+  document.getElementById('import-input').click();
+}
+function handleImport(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      Object.assign(state, data);
+      applyStateToForm();
+      updatePreview();
+      saveToStorage();
+      alert('导入成功！');
+    }catch(err){ alert('文件格式错误，请选择有效的 JSON 文件'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+/* ===================================================================
+   PRINT
+=================================================================== */
+function printResume(){
+  const html = document.getElementById('resume-preview').innerHTML;
+  const tpl = TEMPLATES.find(t=>t.id===state.tpl);
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8"/>
+    <title>${state.name||'简历'} - 简历</title>
+    <style>
+      @page{margin:0;size:A4}
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{margin:0;padding:0;width:210mm}
+      ${getSharedStyles()}
+    </style>
+  </head><body>${html}</body></html>`);
+  w.document.close();
+  w.onload = ()=>{ w.print(); };
+}
+
+function getSharedStyles(){
+  // Extract all CSS from the page's stylesheets for printing
+  let css = '';
+  for(const sheet of document.styleSheets){
+    try{
+      for(const rule of sheet.cssRules){
+        if(rule.cssText.includes('resume')||rule.cssText.includes('.r-')||rule.cssText.includes('.la')||rule.cssText.includes('.lb')||rule.cssText.includes('.lc')||rule.cssText.includes('.ld')||rule.cssText.includes('.t1')||rule.cssText.includes('body')){
+          css += rule.cssText + '\n';
+        }
+      }
+    }catch(e){}
+  }
+  return css;
+}
+
+</script>
+</body>
+</html>
